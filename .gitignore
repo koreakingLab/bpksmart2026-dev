@@ -1,0 +1,19 @@
+# OMC framework state (런타임 자동생성)
+.omc/
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# clasp — Google Apps Script CLI
+.clasprc.json                  # 개인 OAuth 토큰 (절대 commit 금지)
+apps_script/**/*.js            # clasp pull 시 자동 생성되는 .js (.gs 가 SSoT)
+

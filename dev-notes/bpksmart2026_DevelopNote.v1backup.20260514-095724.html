@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bpksmart2026 — Develop Note</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css" id="hljs-light">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css" id="hljs-dark" disabled>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f8fafc;
+    --bg-tertiary: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --success: #16a34a;
+    --warning: #ea580c;
+    --danger: #dc2626;
+    --info: #0891b2;
+    --code-bg: #f8fafc;
+    --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+    --sidebar-w: 320px;
+  }
+  [data-theme="dark"] {
+    --bg: #0a0a0a;
+    --bg-secondary: #111111;
+    --bg-tertiary: #1a1a1a;
+    --border: #262626;
+    --border-strong: #404040;
+    --text: #fafafa;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --accent: #60a5fa;
+    --accent-soft: #1e293b;
+    --code-bg: #18181b;
+    --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px -1px rgb(0 0 0 / 0.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    font-feature-settings: "ss06" on, "cv11" on;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { display: flex; height: 100vh; }
+
+  /* ─── Sidebar ─── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    flex-shrink: 0;
+  }
+  .sidebar-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sidebar-project {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .sidebar-stats {
+    margin-top: 12px;
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .sidebar-stats span strong { color: var(--text-secondary); font-weight: 600; }
+
+  .search-box {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-input {
+    width: 100%;
+    padding: 8px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+
+  .sidebar-list { flex: 1; overflow-y: auto; padding: 8px 0; }
+  .sidebar-list::-webkit-scrollbar { width: 8px; }
+  .sidebar-list::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-list::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+  .date-group { margin-bottom: 2px; }
+  .date-header {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 16px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    transition: background 0.15s;
+  }
+  .date-header:hover { background: var(--bg-tertiary); }
+  .date-toggle {
+    display: inline-block;
+    width: 12px; height: 12px;
+    transition: transform 0.2s;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .date-group.collapsed .date-toggle { transform: rotate(-90deg); }
+  .date-label { flex: 1; }
+  .date-count {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .feature-list {
+    list-style: none;
+    overflow: hidden;
+    max-height: 1000px;
+    transition: max-height 0.25s ease;
+  }
+  .date-group.collapsed .feature-list { max-height: 0; }
+  .feature-item {
+    padding: 7px 16px 7px 36px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-secondary);
+    display: flex; align-items: center; gap: 8px;
+    transition: background 0.12s, color 0.12s;
+    border-left: 2px solid transparent;
+  }
+  .feature-item:hover { background: var(--bg-tertiary); color: var(--text); }
+  .feature-item.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-left-color: var(--accent);
+    font-weight: 500;
+  }
+  .feature-type-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+  }
+  .feature-type-badge.feat { background: #dcfce7; color: #166534; }
+  .feature-type-badge.fix { background: #fee2e2; color: #991b1b; }
+  .feature-type-badge.refactor { background: #fef3c7; color: #92400e; }
+  .feature-type-badge.docs { background: #dbeafe; color: #1e40af; }
+  .feature-type-badge.test { background: #f3e8ff; color: #6b21a8; }
+  .feature-type-badge.chore { background: #f1f5f9; color: #475569; }
+  .feature-type-badge.perf { background: #ccfbf1; color: #115e59; }
+  .feature-type-badge.style { background: #fce7f3; color: #9d174d; }
+  .feature-type-badge.build, .feature-type-badge.ci { background: #e0e7ff; color: #3730a3; }
+  [data-theme="dark"] .feature-type-badge.feat { background: #14532d; color: #86efac; }
+  [data-theme="dark"] .feature-type-badge.fix { background: #7f1d1d; color: #fca5a5; }
+  [data-theme="dark"] .feature-type-badge.refactor { background: #78350f; color: #fcd34d; }
+  [data-theme="dark"] .feature-type-badge.docs { background: #1e3a8a; color: #93c5fd; }
+  [data-theme="dark"] .feature-type-badge.test { background: #581c87; color: #d8b4fe; }
+  [data-theme="dark"] .feature-type-badge.chore { background: #1e293b; color: #cbd5e1; }
+  [data-theme="dark"] .feature-type-badge.perf { background: #134e4a; color: #5eead4; }
+  [data-theme="dark"] .feature-type-badge.style { background: #831843; color: #f9a8d4; }
+  [data-theme="dark"] .feature-type-badge.build,
+  [data-theme="dark"] .feature-type-badge.ci { background: #312e81; color: #a5b4fc; }
+  .feature-title-text {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sidebar-footer {
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .theme-toggle {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 11px;
+    transition: all 0.15s;
+  }
+  .theme-toggle:hover { background: var(--bg-tertiary); color: var(--text); }
+
+  /* ─── Main content ─── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--bg);
+  }
+  .main::-webkit-scrollbar { width: 10px; }
+  .main::-webkit-scrollbar-track { background: transparent; }
+  .main::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 5px; }
+
+  .content {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 48px 56px 96px;
+  }
+
+  .empty-state {
+    height: 100%;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 40px;
+  }
+  .empty-state h2 { font-size: 22px; font-weight: 600; color: var(--text-secondary); margin-bottom: 10px; }
+  .empty-state p { font-size: 14px; max-width: 420px; line-height: 1.6; }
+
+  .feature-header { margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+  .breadcrumb {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+    flex-wrap: wrap;
+  }
+  .breadcrumb-item { color: var(--text-muted); }
+  .breadcrumb-sep { color: var(--border-strong); }
+  .feature-h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+  .meta-row {
+    display: flex; flex-wrap: wrap; gap: 8px 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    align-items: center;
+  }
+  .meta-row .status-badge {
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .status-badge.completed { background: #dcfce7; color: #166534; }
+  .status-badge.in-progress { background: #fef3c7; color: #92400e; }
+  .status-badge.blocked { background: #fee2e2; color: #991b1b; }
+  [data-theme="dark"] .status-badge.completed { background: #14532d; color: #86efac; }
+  [data-theme="dark"] .status-badge.in-progress { background: #78350f; color: #fcd34d; }
+  [data-theme="dark"] .status-badge.blocked { background: #7f1d1d; color: #fca5a5; }
+
+  .tags-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .section { margin-top: 36px; }
+  .section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px; height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .prose {
+    line-height: 1.7;
+    color: var(--text);
+    font-size: 15px;
+  }
+  .prose p { margin-bottom: 12px; }
+  .prose strong { font-weight: 600; color: var(--text); }
+  .prose code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', 'Pretendard JP Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88em;
+    border: 1px solid var(--border);
+  }
+  .prose pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    margin: 14px 0;
+    font-size: 13px;
+  }
+  .prose pre code { background: transparent; padding: 0; border: 0; }
+  .prose ul, .prose ol { margin: 8px 0 12px 24px; }
+  .prose li { margin-bottom: 4px; }
+  .prose blockquote {
+    border-left: 3px solid var(--accent);
+    padding: 8px 16px;
+    background: var(--bg-secondary);
+    margin: 14px 0;
+    color: var(--text-secondary);
+    border-radius: 0 6px 6px 0;
+  }
+  .prose h3 { margin-top: 24px; margin-bottom: 10px; font-size: 18px; }
+  .prose h4 { margin-top: 18px; margin-bottom: 8px; font-size: 15px; color: var(--text-secondary); }
+
+  .code-snippet {
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .code-snippet-header {
+    background: var(--bg-tertiary);
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .copy-btn {
+    background: none; border: 0; color: var(--text-muted); cursor: pointer;
+    font-size: 11px; font-family: inherit; padding: 2px 8px; border-radius: 4px;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { background: var(--bg); color: var(--text); }
+
+  .decision-card, .problem-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    background: var(--bg-secondary);
+  }
+  .decision-card { border-left: 4px solid var(--info); }
+  .problem-card { border-left: 4px solid var(--warning); }
+  .card-title { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+  .card-row { margin-bottom: 8px; font-size: 14px; }
+  .card-row strong { color: var(--text-secondary); font-weight: 600; }
+
+  .changelog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .changelog-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    background: var(--bg-secondary);
+  }
+  .changelog-card h4 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .changelog-card.added h4 { color: var(--success); }
+  .changelog-card.changed h4 { color: var(--info); }
+  .changelog-card.fixed h4 { color: var(--warning); }
+  .changelog-card.removed h4 { color: var(--danger); }
+  .changelog-card ul { list-style: none; padding: 0; }
+  .changelog-card li {
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .changelog-card li:last-child { border-bottom: 0; }
+
+  .next-steps li {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 6px 0;
+    font-size: 14px;
+    color: var(--text);
+    list-style: none;
+  }
+  .next-steps li::before {
+    content: '☐';
+    color: var(--text-muted);
+    font-family: monospace;
+  }
+
+  .claude-hints {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border: 1px solid #fbbf24;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-top: 36px;
+  }
+  [data-theme="dark"] .claude-hints {
+    background: linear-gradient(135deg, #422006 0%, #3f3f00 100%);
+    border-color: #a16207;
+  }
+  .claude-hints h3 {
+    color: #92400e;
+    font-size: 14px;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  [data-theme="dark"] .claude-hints h3 { color: #fde68a; }
+  .claude-hints p { color: #78350f; font-size: 14px; line-height: 1.6; }
+  [data-theme="dark"] .claude-hints p { color: #fef3c7; }
+
+  /* Mobile responsive */
+  .mobile-toggle {
+    display: none;
+    position: fixed;
+    top: 12px; left: 12px;
+    z-index: 100;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+  @media (max-width: 768px) {
+    .mobile-toggle { display: block; }
+    .sidebar {
+      position: fixed;
+      left: -100%;
+      top: 0;
+      height: 100vh;
+      z-index: 99;
+      transition: left 0.25s;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+    .sidebar.open { left: 0; }
+    .content { padding: 64px 24px 80px; }
+    .feature-h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰ Menu</button>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">Develop Note</div>
+      <div class="sidebar-project" id="sidebar-project">bpksmart2026</div>
+      <div class="sidebar-stats" id="sidebar-stats">
+        <span><strong id="stat-days">0</strong> days</span>
+        <span><strong id="stat-features">0</strong> features</span>
+      </div>
+    </div>
+    <div class="search-box">
+      <input type="text" class="search-input" id="search-input" placeholder="검색... (제목, 내용, 태그)">
+    </div>
+    <nav class="sidebar-list" id="sidebar-list"></nav>
+    <div class="sidebar-footer">
+      <span id="last-updated">—</span>
+      <button class="theme-toggle" id="theme-toggle">🌙 Dark</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="content" id="content">
+      <div class="empty-state">
+        <h2>📓 개발 노트에 오신 것을 환영합니다</h2>
+        <p>왼쪽 사이드바에서 날짜와 기능을 선택하면 상세 내용을 볼 수 있습니다.<br>
+        매일매일 작성된 개발 기록이 누적됩니다.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- BEGIN_DEV_NOTES_DATA -->
+<script type="application/json" id="dev-notes-data">
+{
+  "project": "bpksmart2026",
+  "entries": [
+    {
+      "date": "2026-05-13",
+      "mainTask": "Guide-Mail-Duplicate-Fix",
+      "author": "Seonje",
+      "tags": [
+        "apps-script",
+        "notion-sync",
+        "guide-mail",
+        "idempotency",
+        "race-condition"
+      ],
+      "tldr": "가이드 메일이 동일 행에 중복 발송되던 근본 원인을 끊어냄. boolean 컬럼의 시트↔노션 양방향 정규화 4건과, guide_sent_version 기반 버전 멱등성 + 발송 직전 TOCTOU 클리어 + pollAndSend 행단위 재확인을 도입. 진단/정리/회귀테스트 스크립트까지 정비해 1시간 관찰 동안 자동 발송 0건·체크박스 OFF 정상 동작 확인.",
+      "features": [
+        {
+          "id": "notion-sync-boolean-normalization",
+          "title": "Notion ↔ Sheet boolean 컬럼 정규화 (4개 패치)",
+          "type": "fix",
+          "scope": "notion-sync",
+          "status": "completed",
+          "tags": [
+            "notion",
+            "sheets",
+            "boolean",
+            "data-integrity"
+          ],
+          "filesChanged": [
+            "apps_script/NotionSync.gs"
+          ],
+          "context": "가이드 발송 후 노션 체크박스가 자동으로 다시 ON 되어 pollAndSend 가 재발송을 트리거하는 사례가 관찰됨. 원인 추적 결과 `_loadUnifiedByBizno`, `_toNotionValue`, `_applyNotionPageToSheet`, `_bidirectionalHash` 4개 함수가 boolean/checkbox 컬럼을 일관 없이 문자열·boolean 으로 섞어 다뤄, 양방향 동기화 비교에서 항상 '변경됨' 으로 판정되며 노션쪽 ON 값으로 덮어쓰던 문제.",
+          "implementation": "UNIFIED_BOOL[f] === 'boolean' 인 컬럼을 4개 경로 모두에서 strict boolean 으로 다루도록 정렬. (1) `_loadUnifiedByBizno` 가 UNIFIED_BOOL 을 인식해 시트 raw 값을 boolean 으로 정규화. (2) `_toNotionValue` checkbox 케이스를 strict 매칭(`v === true` 또는 `'true'`)으로. (3) `_applyNotionPageToSheet` 가 boolean 컬럼은 String() 으로 감싸지 않고 boolean 그대로 setValue — 시트 체크박스 셀이 \"true\"/\"false\" 문자열로 오염되던 경로를 차단. (4) `_bidirectionalHash` 는 boolean 컬럼을 hash 입력 단계에서 동일 정규화해 시트=true vs 노션=TRUE 가 동등 비교되도록.",
+          "codeSnippets": [
+            {
+              "file": "apps_script/NotionSync.gs",
+              "lang": "javascript",
+              "code": "Object.keys(changes).forEach(function(f) {\n  const colIdx = UNIFIED_COLS.indexOf(f);\n  if (colIdx >= 0) {\n    const val = changes[f];\n    let writeVal;\n    if (UNIFIED_BOOL[f] === 'boolean') {\n      // boolean 컬럼은 항상 boolean 으로 — 시트 체크박스 셀 유지\n      writeVal = (val === true || String(val).toLowerCase() === 'true');\n    } else if (Array.isArray(val)) {\n      writeVal = JSON.stringify(val);\n    } else {\n      writeVal = (val == null ? '' : String(val));\n    }\n    unifiedSheet.getRange(targetRow, colIdx + 1).setValue(writeVal);\n  }\n});",
+              "caption": "_applyNotionPageToSheet — boolean 컬럼은 String() 감싸지 않고 boolean 으로 write"
+            }
+          ],
+          "decisions": [
+            {
+              "title": "boolean 컬럼은 4개 경로에서 strict boolean 으로 통일",
+              "context": "양방향 동기화에서 boolean/checkbox 타입을 어떤 경계에서 정규화할지 결정 필요. 시트 쪽이 '체크박스 셀' 과 '문자열 셀' 을 섞어쓰면 hash 비교가 항상 불일치로 떨어진다.",
+              "options": [
+                "비교 직전(hash) 한 곳에서만 정규화",
+                "노션 ↔ 시트 4개 경로 전부에서 strict boolean 으로 통일",
+                "boolean 컬럼은 항상 문자열로 보관"
+              ],
+              "chosen": "노션 ↔ 시트 4개 경로 전부에서 strict boolean 으로 통일",
+              "rationale": "한 곳에서만 정규화하면 다른 경로가 시트 셀 자체를 문자열로 오염시키는 시점이 다시 발생. 4개 함수가 모두 동일한 규약을 따르도록 만들면 시트 자체가 단일 진실 표현(boolean 셀)을 유지함.",
+              "consequences": "UNIFIED_BOOL 매핑이 4개 함수에서 모두 참조됨 — 새 boolean 컬럼 추가 시 UNIFIED_BOOL 만 갱신하면 동작이 일관됨."
+            }
+          ],
+          "problems": [
+            {
+              "description": "발송 직후 노션 체크박스가 다시 ON 으로 돌아옴",
+              "cause": "시트 boolean false → 노션 checkbox 비교가 문자열/boolean 혼용으로 항상 '변경됨' 으로 판정되어 노션 쪽 ON 값으로 덮어쓰던 문제",
+              "solution": "_toNotionValue 의 checkbox 케이스를 strict 매칭으로 바꾸고, _bidirectionalHash 가 boolean 컬럼을 동일 정규화하도록 변경",
+              "prevention": "회귀 테스트 _test_bidirectionalHash_boolEquivalence, _test_toNotionValue_checkbox 추가"
+            }
+          ],
+          "learnings": [
+            "양방향 동기화에서 타입 정규화는 비교 직전(hash)뿐 아니라 write 경로 4개 모두에서 일관해야 한다. 한 곳만 고치면 시트 셀 자체가 오염되어 다음 라운드에서 재발한다.",
+            "Apps Script 시트 셀의 체크박스는 setValue('true') 와 setValue(true) 가 시각적으로는 같아도 hash 비교에서는 다르게 동작한다."
+          ]
+        },
+        {
+          "id": "guide-version-idempotency",
+          "title": "guide_sent_version 기반 버전 멱등성 + TOCTOU 방어",
+          "type": "feat",
+          "scope": "guide-mail",
+          "status": "completed",
+          "tags": [
+            "idempotency",
+            "race-condition",
+            "guide-mail"
+          ],
+          "filesChanged": [
+            "apps_script/GuideMail.gs",
+            "apps_script/Code.gs"
+          ],
+          "context": "기존 5분 idempotency 만으로는 (a) 가이드 본문이 갱신된 새 버전 발송 (b) 5분 경계에서 동시 폴링 두 케이스를 동시에 충족하기 어려움. 시간창에 의존하지 않는 단일 진실(single source of truth) 가 필요했다.",
+          "implementation": "`guide_sent_version` 컬럼 신설. `sendGuideForRow` 진입 시 (1) guide_sent_version >= guide_version && status=발송완료 면 무조건 skip — 시간창에 의존하지 않는 버전 가드. (2) 발송 직전에 guide_send_request=false 를 먼저 클리어해 TOCTOU 윈도 차단. (3) 성공 시 guide_sent_version = 현재 guide_version 기록. 추가로 `pollAndSend` 가 큐에서 꺼낸 직후에도 다시 행 단위로 unified 시트를 재확인해 race condition 을 한 번 더 방어. 기존 5분 idempotency 는 Make 재시도/동시 폴링 안전망으로 보존.",
+          "codeSnippets": [
+            {
+              "file": "apps_script/GuideMail.gs",
+              "lang": "javascript",
+              "code": "// 버전 기반 멱등성 — 이 가이드 버전이 이미 발송 완료된 경우 skip\nconst curVer  = Number(unifiedRow.guide_version)      || 0;\nconst sentVer = Number(unifiedRow.guide_sent_version) || 0;\nif (curVer > 0 && sentVer >= curVer && unifiedRow.guide_sent_status === GUIDE_STATUS.SENT) {\n  Logger.log('[sendGuideForRow] 버전 멱등성 skip — guide_version=' + curVer\n    + ' guide_sent_version=' + sentVer + ' id=' + id);\n  return { ok:true, skipped:'already sent for guide_version=' + curVer };\n}\n\n// TOCTOU 방어 — 발송 시도 전 guide_send_request 먼저 클리어\ntry {\n  updateUnifiedRowFields(id, { guide_send_request: false });\n} catch (e) {\n  Logger.log('[sendGuideForRow] pre-clear 실패 (무시하고 계속): ' + e);\n}",
+              "caption": "sendGuideForRow — 버전 가드(시간 무관) + 발송 직전 send_request 사전 클리어"
+            }
+          ],
+          "decisions": [
+            {
+              "title": "시간창(5분) idempotency 대신 버전 기반 멱등성을 1차 가드로",
+              "context": "5분 윈도는 (a) 가이드 본문 재발송 시점에 의도된 발송과 (b) 동시 폴링으로 인한 중복 발송을 같은 신호로 다루는 한계.",
+              "options": [
+                "5분 idempotency 만 유지하되 시간을 늘림",
+                "발송 행에 lock 컬럼을 두고 ProperyService 로 잠금",
+                "guide_sent_version 컬럼 신설하고 버전 동등이면 skip"
+              ],
+              "chosen": "guide_sent_version 컬럼 신설하고 버전 동등이면 skip",
+              "rationale": "시간창은 운영 의도와 멱등 의도를 구분하지 못함. 버전 키는 가이드 본문 변경 시 자연스럽게 다음 발송을 허용하고, 동일 버전 재진입은 무조건 차단함. 5분 윈도는 Make 재시도 안전망으로 잔존시킴 — 2단 방어.",
+              "consequences": "기존 행은 guide_sent_version 이 비어있어 backfill 필요. _repair_guideSendState 가 발송완료 행에 대해 현재 guide_version 으로 백필."
+            }
+          ],
+          "problems": [
+            {
+              "description": "발송 직전 다른 트리거가 같은 행을 폴링해 두 번 발송",
+              "cause": "sendGuideForRow 가 멱등 체크를 통과한 직후 ~ 메일 전송 완료 직전 사이의 TOCTOU 윈도",
+              "solution": "발송 시도 전에 guide_send_request=false 를 선제 클리어 — 이후 어떤 트리거가 같은 행을 봐도 isRequested=false 로 skip",
+              "prevention": "pollAndSend 도 큐에서 꺼낸 직후 행 단위로 다시 _loadUnifiedByBizno 재호출해 최신 상태 재확인"
+            }
+          ],
+          "learnings": [
+            "멱등성은 시간창보다 도메인 키(version) 가 항상 안전하다. 시간창은 보조 안전망으로만 쓰자.",
+            "TOCTOU 방어는 '체크 후 행동' 사이의 윈도를 좁히는 게 아니라, '행동 전에 다른 관찰자에게 보이는 신호부터 끄는' 패턴이 단순하고 견고하다."
+          ]
+        },
+        {
+          "id": "audit-and-repair-scripts",
+          "title": "진단(_audit_*) · 정리(_repair_guideSendState) · 회귀 테스트 러너",
+          "type": "feat",
+          "scope": "guide-mail",
+          "status": "completed",
+          "tags": [
+            "tooling",
+            "operations",
+            "testing"
+          ],
+          "filesChanged": [
+            "apps_script/GuideMail.gs"
+          ],
+          "context": "운영 데이터에 이미 누적된 4가지 불일치(문자열 boolean, 발송완료+request truthy, guide_sent_version 미백필, 노션 체크박스 mismatch)를 안전하게 정상화하고, 동일 회귀를 막을 테스트 자산이 필요했다.",
+          "implementation": "(1) `_audit_guideSendState` / `_audit_notionGuideCheckbox` — READ-ONLY 진단. (2) `_repair_guideSendState` — dry-run 기본, 변경 대상 행만 노션 push, guide_sent_status/guide_sent_at/guide_version 등 민감 필드는 절대 손대지 않음. 편의 래퍼 `_repair_guideSendState_dryRun()` / `_repair_guideSendState_apply()` 제공. (3) `_test_all_guideDuplicateFix` — Task 1~7 의 단위 테스트 4종(loadUnifiedByBizno_boolean, toNotionValue_checkbox, bidirectionalHash_boolEquivalence, sendGuideForRow_versionIdempotency)을 한 번에 실행하는 회귀 러너. (4) `_test_notionSchemaSync` — 노션 DB 에 `가이드발송버전` 속성을 자동 추가하는 배포 보조.",
+          "codeSnippets": [
+            {
+              "file": "apps_script/GuideMail.gs",
+              "lang": "javascript",
+              "code": "// _repair_guideSendState — 4가지 불일치를 안전 정상화 (dry-run 기본)\n//   (1) guide_send_request \"true\"/\"false\" 문자열 → boolean\n//   (2) status=발송완료 인데 guide_send_request truthy → false\n//   (3) 발송완료 + guide_sent_version 미백필 → 현재 guide_version 으로 백필\n//   (4) 변경된 행만 노션 push\n// 절대 변경 금지: guide_sent_status, guide_sent_at, guide_version, 신청·견적 필드\nfunction _repair_guideSendState_dryRun() { return _repair_guideSendState({ dryRun:true }); }\nfunction _repair_guideSendState_apply()  { return _repair_guideSendState({ dryRun:false }); }",
+              "caption": "_repair_guideSendState — dry-run 기본, 민감 필드 화이트리스트 외 변경 금지"
+            }
+          ],
+          "decisions": [
+            {
+              "title": "정리 스크립트는 항상 dry-run 기본, apply 는 별도 래퍼",
+              "context": "운영 시트와 노션 페이지를 동시에 건드리는 일괄 작업은 되돌리기 어렵다.",
+              "options": [
+                "_repair_guideSendState(true|false) 인자 하나로 처리",
+                "dryRun=true 기본 + 별도 래퍼 _apply() 제공",
+                "확인 다이얼로그 추가"
+              ],
+              "chosen": "dryRun=true 기본 + 별도 래퍼 _apply() 제공",
+              "rationale": "Apps Script Editor 에서 함수 선택만으로 실행되는 환경에서, 인자 누락 시 가장 안전한 쪽으로 떨어지도록 함. apply 는 별도 함수명을 명시해야만 실행됨.",
+              "consequences": "Apps Script Editor 함수 드롭다운에서 _repair_guideSendState_apply 가 보여 실수 가능성은 남지만, 함수명이 명시적이라 의도하지 않은 호출 위험은 낮다."
+            }
+          ],
+          "problems": [
+            {
+              "description": "기존 운영 행 2건이 status=발송완료 인데 guide_send_request=true 인 상태",
+              "cause": "오늘 이전 발송 경로에서 send_request 클리어 누락 + boolean 문자열 오염이 겹친 결과",
+              "solution": "_repair_guideSendState_apply 1회 실행으로 2건 모두 send_request=false 로 정정 + guide_sent_version=1 백필 + 노션 페이지 update push",
+              "prevention": "오늘 추가된 sendGuideForRow 의 pre-clear 가 향후 발생을 차단"
+            }
+          ],
+          "learnings": [
+            "운영 데이터 정리 스크립트는 (1) READ-ONLY 진단 (2) dry-run (3) apply 3단을 분리해두면 검토와 롤백 모두 쉬워진다.",
+            "민감 필드 화이트리스트(절대 변경 금지 컬럼) 명시는 코드보다 commit 메시지/주석에 같이 남겨야 미래의 자신이 안 망가뜨린다."
+          ]
+        }
+      ],
+      "changelog": {
+        "added": [
+          "guide_sent_version 시트 컬럼 + 노션 '가이드발송버전' 속성",
+          "_audit_guideSendState / _audit_notionGuideCheckbox (READ-ONLY 진단)",
+          "_repair_guideSendState + _dryRun/_apply 래퍼",
+          "_test_all_guideDuplicateFix 회귀 테스트 러너",
+          "sendGuideNow / sendGuideForRow 진입·결과 로그",
+          "_test_notionSchemaSync 배포용 노션 속성 동기화"
+        ],
+        "changed": [
+          "_loadUnifiedByBizno: UNIFIED_BOOL 컬럼 인식 후 boolean 정규화",
+          "_toNotionValue: checkbox 케이스 strict 매칭",
+          "_applyNotionPageToSheet: boolean 컬럼은 boolean 으로 보존",
+          "_bidirectionalHash: boolean 컬럼 정규화 후 비교",
+          "sendGuideForRow: 버전 멱등성 + 발송 직전 send_request 사전 클리어",
+          "pollAndSend: 발송 직전 행 단위 unified 재확인"
+        ],
+        "fixed": [
+          "가이드 메일 동일 행 중복 발송 (시간창 + boolean 오염 + TOCTOU 결합 원인)",
+          "발송 직후 노션 체크박스가 자동 ON 으로 되돌아가던 회귀 경로",
+          "운영 시트 2개 행의 send_request truthy 잔존 상태"
+        ],
+        "removed": []
+      },
+      "nextSteps": [
+        "1시간 관찰을 24~72시간 관찰로 확장하고 sent 폴더 / Failed 실행 로그 모니터링",
+        "guide_sent_version 백필 누락 신규 행이 생기지 않는지 _audit_guideSendState 를 주간 cron 으로 돌리기 검토",
+        "Notion ↔ Sheet 의 다른 boolean 컬럼(예: 향후 추가될 컬럼)도 UNIFIED_BOOL 기준으로 자동 회귀 테스트에 편입"
+      ],
+      "references": [
+        {
+          "title": "오늘 작업 계획서",
+          "url": "docs/superpowers/plans/2026-05-13-guide-mail-duplicate-fix.md"
+        },
+        {
+          "title": "수작업 작업 노트(시작·종료 시각, 진단 로그 원본)",
+          "url": "docs/dev-notes/2026-05-13_가이드중복발송_수정노트.md"
+        }
+      ],
+      "claudeHints": "이 프로젝트(bpksmart2026)는 Google Apps Script + Google Sheets + Notion DB + Make 를 조합한 가이드 메일 자동화 파이프라인이다. 시트 ↔ 노션 양방향 동기화에서 boolean/checkbox 컬럼은 반드시 UNIFIED_BOOL 매핑을 통해 strict boolean 으로 다루고, 4개 경로(_loadUnifiedByBizno, _toNotionValue, _applyNotionPageToSheet, _bidirectionalHash) 모두에서 일관 유지해야 한다. 가이드 발송 멱등성은 시간창이 아니라 guide_sent_version(도메인 키) 가 1차 가드 — 새 발송 로직을 만질 때 시간창에 다시 의존하면 안 된다. 운영 데이터 정리가 필요할 땐 _audit_* (READ-ONLY) → _repair_*_dryRun → _repair_*_apply 3단 패턴을 따른다.",
+      "reusablePatterns": [
+        {
+          "name": "UNIFIED_BOOL 기반 boolean 정규화",
+          "description": "양방향 동기화 4개 경로에서 boolean 컬럼을 strict boolean 으로 통일하는 패턴. 새 boolean 컬럼 추가 시 UNIFIED_BOOL 매핑만 갱신하면 4개 함수가 자동으로 일관 동작.",
+          "file": "apps_script/NotionSync.gs"
+        },
+        {
+          "name": "버전 키 기반 멱등성(guide_sent_version)",
+          "description": "시간창 대신 도메인 버전 키로 멱등성을 보장하는 패턴. sent_version >= current_version && status=완료 면 skip. 시간창은 보조 안전망으로 보존.",
+          "file": "apps_script/GuideMail.gs"
+        },
+        {
+          "name": "TOCTOU 사전 신호 클리어",
+          "description": "행동 전에 다른 관찰자가 보는 트리거 플래그를 먼저 끄는 패턴. send_request=false 를 메일 발송 시도 직전에 선제 클리어해 동시 폴링 경로를 차단.",
+          "file": "apps_script/GuideMail.gs"
+        },
+        {
+          "name": "_audit / _repair_dryRun / _repair_apply 3단 운영 스크립트",
+          "description": "운영 데이터 정정 시 항상 READ-ONLY 진단 → dry-run → apply 3단으로 분리. apply 는 별도 함수명으로 노출해 실수 호출 방지. 민감 필드(상태/타임스탬프/도메인 키) 는 화이트리스트 외 절대 변경 금지.",
+          "file": "apps_script/GuideMail.gs"
+        }
+      ]
+    },
+    {
+      "date": "2026-05-09",
+      "mainTask": "Video-Guide-Mail-Automation",
+      "author": "Seonje",
+      "tags": [
+        "openai",
+        "gmail",
+        "automation",
+        "notion-trigger",
+        "idempotency",
+        "subagent-driven"
+      ],
+      "tldr": "견적서 발급 시 GPT-4o-mini 로 회사별 동영상 촬영 스크립트를 자동 작성하고, HTML 템플릿에 머지해 Drive 에 보관, 노션 체크박스 + 5분 폴링으로 메일을 발송하는 자동화 파이프라인 구축. Sheets/Drive 소유 계정(smart@paxc) 과 발송 계정(bpksmart26) 분리를 위해 Apps Script 를 두 개로 분리. 운영 검증 단계에서 saveQt 후크 race, PART 마커 정규식, sendQuote 의 genEquipPDF 누락, 가이드 v 중복 생성 등 5건의 이슈를 잡아 멱등성/PDF 진행모달까지 정비.",
+      "features": [
+        {
+          "id": "guide-mail-generation-pipeline",
+          "title": "가이드 메일 자동 생성 파이프라인 (GPT-4o-mini + 템플릿 머지 + Drive 보관)",
+          "type": "feat",
+          "scope": "guide-mail",
+          "status": "completed",
+          "tags": [
+            "openai",
+            "template",
+            "drive"
+          ],
+          "filesChanged": [
+            "apps_script/GuideMail.gs",
+            "apps_script/Code.gs",
+            "apps_script/NotionSync.gs"
+          ],
+          "context": "2026 소공인 스마트제조지원사업 신청기업이 제출해야 하는 동영상 촬영 대본을 회사별로 자동 작성해 메일로 보내야 함. 1,900개사 규모에서 사람이 일일이 작성·발송은 불가.",
+          "implementation": "(1) `apps_script/GuideMail.gs` 660 라인 신규. (2) UNIFIED_COLS 에 가이드 8컬럼 추가 — guide_script/generated_at/html_url/version/send_request/sent_at/sent_status/error. guide_sent_status 는 한글 Select (`대기중`/`발송완료`/`발송실패`). (3) `getDriveTemplate()` — Drive `_template.html` 로드 + 5분 캐시 + PART 마커 정규식 검증(`<!--\\s*PART\\s*N[^>]*?-->`). (4) `callOpenAI(input)` gpt-4o-mini 호출, 한국어 5 PART 마크다운 응답. (5) `parseScript(md)` 가 `## PART N` 정규식 split → {part1..part5} 객체. GPT 가 ```markdown ... ``` 코드펜스로 응답해도 strip. (6) `mergeTemplate(html, parts)` 가 5개 마커 본문 td 치환 — `String.replace(string,string)` 의 `$&`/`$$` 토큰 해석 버그 회피를 위해 split/join 사용. (7) `saveGuideToDrive(html, company, version)` — `{회사명}_가이드메일_{YYYYMMDD-HHmm}_v{N}.html` 명명 + Drive 공유 링크. (8) `updateUnifiedRowFields(id, fields)` 부분 업데이트. (9) `generateGuide(unifiedRow)` 가 메인 진입점으로 위를 조합. 후크는 saveQt 가 아닌 **updateQt(pdfUrl)** 에 부착 — '견적 PDF 가 Drive 에 저장된 시점' 이 의미적으로 정확.",
+          "codeSnippets": [
+            {
+              "file": "apps_script/GuideMail.gs",
+              "lang": "javascript",
+              "code": "// PART 마커는 정규식으로 — 템플릿이 '<!-- PART 3 (핵심) -->' 등 부가 텍스트를 가져도 매칭\nfor (let i = 1; i <= 5; i++) {\n  const markerRe = new RegExp('<!--\\\\s*PART\\\\s*' + i + '[^>]*?-->', 'i');\n  const m = markerRe.exec(html);\n  const idx = m ? m.index : -1;\n  if (idx < 0) throw new Error('템플릿에 PART ' + i + ' 마커 없음');\n  // ... split/join 으로 치환 (String.replace 의 $-토큰 회피)\n  const before = html.slice(0, idx);\n  const after  = html.slice(idx + m[0].length);\n  html = before + _formatPartHtml(parts['part'+i]) + after;\n}",
+              "caption": "PART 마커 매칭은 정규식 + split/join — $-토큰 해석 버그 회피"
+            }
+          ],
+          "decisions": [
+            {
+              "title": "스크립트 저장 형식: 마크다운 한 셀",
+              "context": "GPT 응답을 어떻게 시트/노션에 저장할지.",
+              "options": [
+                "JSON 한 셀 (코드 처리 친화, 사람 읽기 어려움)",
+                "5셀 분리 (사람 읽기 좋음, 컬럼 폭발)",
+                "마크다운 한 셀 (사람 읽기 + 코드 처리 균형)"
+              ],
+              "chosen": "마크다운 한 셀",
+              "rationale": "운영자가 시트/노션에서 그대로 검수 가능. parseScript 가 `## PART N` 정규식으로 split 하면 코드 처리도 단순.",
+              "consequences": "GPT 가 코드펜스(```markdown) 로 응답하는 경우가 있어 strip 가드 필요."
+            },
+            {
+              "title": "HTML 저장 위치: Drive 파일",
+              "context": "메일 본문 HTML 을 어디 저장.",
+              "options": [
+                "시트 셀 (작은 데이터에 적합, 100KB 한계)",
+                "Drive 파일 (편집/미리보기/버전 모두 우월)"
+              ],
+              "chosen": "Drive 파일",
+              "rationale": "버전마다 별도 파일 보존, 운영자가 Drive 에서 직접 미리보기·편집 가능. 시트 셀 사이즈 한계도 회피."
+            },
+            {
+              "title": "모델: gpt-4o-mini",
+              "context": "비용·품질 트레이드오프.",
+              "options": [
+                "gpt-4o (~$10 for 1,900 회사)",
+                "gpt-4o-mini (~$1)"
+              ],
+              "chosen": "gpt-4o-mini",
+              "rationale": "스크립트 작성은 mini 로 충분한 품질. 1,900회사 전체 생성도 ~$1 로 운영 비용 부담 없음."
+            }
+          ],
+          "problems": [
+            {
+              "description": "GPT 가 ```markdown ... ``` 코드펜스로 응답 → 트레일링 펜스가 PART 5 에 누수",
+              "cause": "parseScript 가 펜스를 stripping 안 함",
+              "solution": "응답 시작/끝의 코드펜스 strip 가드 추가"
+            },
+            {
+              "description": "사용자 입력에 $ 가 있으면 mergeTemplate 출력이 깨짐",
+              "cause": "String.replace(string, string) 이 $& / $$ 를 특수 토큰으로 해석",
+              "solution": "split/join 기반 치환으로 변경"
+            },
+            {
+              "description": "PART 3 매칭 실패",
+              "cause": "템플릿이 '<!-- PART 3 (핵심) -->' 처럼 부가 텍스트를 가져 indexOf 정확 매칭 실패",
+              "solution": "정규식 매칭(`<!--\\s*PART\\s*N[^>]*?-->`) + getDriveTemplate 검증 단계도 동일 정규식으로 강화"
+            }
+          ],
+          "learnings": [
+            "LLM 응답은 항상 코드펜스/주변 텍스트 누수 가능성을 가정하고 strip 가드를 둬야 한다.",
+            "사용자 입력을 끼워넣는 치환은 String.replace 보다 split/join 이 안전 — $-토큰 해석 버그가 없음.",
+            "외부 템플릿의 마커 매칭은 항상 정규식 + 검증 단계 분리. 작성자가 마커에 부가 텍스트를 넣을 자유를 보장."
+          ]
+        },
+        {
+          "id": "dual-apps-script-mail",
+          "title": "이중 Apps Script 메일 발송 — smart@paxc(메인) + bpksmart26(발송 전용)",
+          "type": "feat",
+          "scope": "mail",
+          "status": "completed",
+          "tags": [
+            "gmail",
+            "apps-script",
+            "webhook"
+          ],
+          "filesChanged": [
+            "apps_script/mailer/Code.gs",
+            "apps_script/GuideMail.gs",
+            "공급기업_관리.html"
+          ],
+          "context": "Sheets/Drive 소유 계정(smart@paxc.co.kr) 과 메일 발송 계정(bpksmart26@gmail.com) 이 분리. GmailApp.sendEmail() 은 스크립트 실행 계정의 Gmail 로만 발송되며 보낸함도 그 계정에 저장됨. alias / Workspace impersonation 은 본함 격리 요구사항 위배.",
+          "implementation": "(1) `apps_script/mailer/Code.gs` 50 라인 신규 — bpksmart26 계정에 별도 프로젝트로 배포. `doPost` 가 MAILER_TOKEN 검증 → to/subject/html 필수 체크 → attachments base64→Blob 디코드 → `GmailApp.sendEmail(to, subject, '', { htmlBody, name, replyTo, attachments })`. (2) `callMailer(payload)` 가 smart@paxc 쪽에서 UrlFetchApp 으로 bpksmart26 Web App 호출. (3) **이중 트랙 발송 경로** — 기본: 노션 [가이드발송요청] 체크 → 양방향 sync 로 시트의 guide_send_request=TRUE → `pollAndSend()` 5분 시간 트리거 → callMailer. 백업: Make.com 슬림 시나리오(2 ops) → smart@paxc 의 `sendGuideNow` 액션. (4) `sendGuideForRow(unifiedRow)` 가 단일 행 발송 + 시트 상태 업데이트 — 멱등성/PDF 가드 포함. (5) `pollAndSend()` 안전망: `LockService.tryLock(0)` 으로 동시 5분 트리거 실행 중복 발송 방지 + `MAX_PER_TICK=30` 으로 6분 timeout 안전망(초과는 다음 틱).",
+          "codeSnippets": [
+            {
+              "file": "apps_script/mailer/Code.gs",
+              "lang": "javascript",
+              "code": "function doPost(e) {\n  const body = JSON.parse(e.postData.contents);\n  if (body.token !== PropertiesService.getScriptProperties().getProperty('MAILER_TOKEN')) {\n    return _json({ ok:false, error:'unauthorized' });\n  }\n  if (!body.to || !body.subject || !body.html) {\n    return _json({ ok:false, error:'missing fields' });\n  }\n  const attachments = (body.attachments||[]).map(a => Utilities.newBlob(\n    Utilities.base64Decode(a.base64),\n    a.mimeType || 'application/pdf',\n    a.filename\n  ));\n  GmailApp.sendEmail(body.to, body.subject, '', {\n    htmlBody: body.html,\n    name: body.name || 'BPK Smart 2026',\n    replyTo: body.replyTo,\n    attachments: attachments\n  });\n  return _json({ ok:true });\n}",
+              "caption": "bpksmart26 메일 전용 Apps Script — 50 라인, GmailApp 만 수행"
+            }
+          ],
+          "decisions": [
+            {
+              "title": "발송 계정 분리는 이중 Apps Script 로 (alias 아님)",
+              "context": "GmailApp 은 스크립트 실행 계정의 Gmail 로만 보냄. 발송 본함이 bpksmart26 에 들어가야 한다는 요구.",
+              "options": [
+                "alias 로 보내기 (보낸함 보존 안 됨)",
+                "Workspace impersonation (요금제·정책 부담)",
+                "이중 Apps Script (smart@paxc 메인 + bpksmart26 발송 전용)"
+              ],
+              "chosen": "이중 Apps Script",
+              "rationale": "기존 시스템 무손상 + 본함 격리 요구 충족. 50 라인의 작은 Web App 만 추가하면 됨."
+            },
+            {
+              "title": "발송 트리거: 노션 체크박스 + 5분 폴링",
+              "context": "자동 발송 vs 미리보기 후 발송 vs 노션 트리거.",
+              "options": [
+                "견적 발급 즉시 자동 발송",
+                "미리보기 모달 후 발송",
+                "노션 체크박스 + 폴링 (검수 + 즉시성 절충)",
+                "Notion Webhook (베타, 비용)"
+              ],
+              "chosen": "노션 체크박스 + 5분 폴링",
+              "rationale": "담당자 검수 단계 보장 + 노션 운영 흐름과 자연스럽게 통합. 무료 플랜 + 비용 0."
+            },
+            {
+              "title": "Make.com 은 백업 트랙으로만",
+              "context": "노션 자동화의 의존도.",
+              "options": [
+                "메인 발송 (1회당 ops 소비)",
+                "백업 / 수동 재발송 전용"
+              ],
+              "chosen": "백업 전용",
+              "rationale": "Free 1,000 ops 한도 안에서 ~500회 수동 재발송 가능. 메인은 Apps Script 폴링이라 비용 0."
+            }
+          ],
+          "problems": [],
+          "learnings": [
+            "Gmail 발송 본함을 별 계정에 격리해야 하는 요구는 이중 Apps Script 가 가장 단순.",
+            "이중 트랙(폴링 메인 + Make 백업) 구성은 발송 실패 복구 비용을 크게 낮춤."
+          ]
+        },
+        {
+          "id": "production-safety-fixes-5",
+          "title": "운영 검증 5건 픽스 — saveQt race / PDF 진행모달 / PART 정규식 / genEquipPDF / 가이드 v 중복",
+          "type": "fix",
+          "scope": "production-safety",
+          "status": "completed",
+          "tags": [
+            "race-condition",
+            "idempotency",
+            "ux",
+            "production"
+          ],
+          "filesChanged": [
+            "apps_script/Code.gs",
+            "apps_script/GuideMail.gs",
+            "공급기업_관리.html",
+            "common.js"
+          ],
+          "context": "D1~D8 본 구현 완료 후 실제 사용자가 견적 발급을 실행하면서 발견한 운영 이슈 5건. 각각 spec 단계에선 안 보였던 종류.",
+          "implementation": "(1) **saveQt 후크 race(23fcb7d)** — saveQt 응답이 generateGuide 동기 호출로 5→25초 지연되는 사이 60초 자동 폴링(_backgroundRefresh) 이 `quotes` 배열을 통째 교체 → genPDF 의 quotes.find 가 undefined. 후크를 saveQt 에서 **updateQt(pdfUrl)** 로 이동 — '견적 PDF 가 Drive 에 저장된 시점' 이 의미적으로도 정확. (2) **PDF 5단계 진행 모달(aef476b)** — 기존 Drive 업로드 fire-and-forget IIFE → 사용자 모름. 차단형(z-index 99999, blur backdrop) 5단계 progress(폰트/사진/PDF/다운로드/Drive) + Drive 업로드를 await 로 변경 → 모달이 완료까지 유지. `showPdfProgress(stage, total, label)` / `hidePdfProgress(success, message)` 를 common.js 에 추가. (3) **PART 3 정규식(0933904)** — 템플릿 '<!-- PART 3 (핵심) -->' 부가 텍스트로 indexOf 정확 매칭 실패. 정규식 매칭으로 변경. (4) **sendQuote 에 genEquipPDF 자동 호출(bf7bfb6)** — UI 「장비」 버튼 삭제 후 장비사양서 PDF 가 안 만들어짐. sendQuote 에서 genPDF 다음에 genEquipPDF 자동 호출(견적서 실패면 장비사양서 시도 안 함, 장비사양서 실패는 토스트만). (5) **가이드 v 중복 생성(155ff4e)** — sendQuote 가 genPDF + genEquipPDF 차례로 호출 → 둘 다 syncQt(false) 가 data.pdfUrl 채워져 후크 두 번 발동 → generateGuide 두 번 실행. **견적 버전과 가이드 버전 비교로 멱등성** — `quoteVersion <= guideVersion` 이면 skip.",
+          "codeSnippets": [
+            {
+              "file": "apps_script/GuideMail.gs",
+              "lang": "javascript",
+              "code": "// generateGuide 멱등성 — 같은 견적 버전 재진입 차단\nvar quoteVersion = parseInt(data.version, 10) || 0;\nvar guideVersion = parseInt(row.guide_version, 10) || 0;\nif (quoteVersion > 0 && quoteVersion <= guideVersion) {\n  Logger.log('skip — quote v' + quoteVersion + ' 이미 가이드 v' + guideVersion + ' 생성됨');\n  return { ok:true, skipped:true };\n}\n// 발급 흐름:\n//   첫 발급 → genPDF 후: quote=1, guide=0 → 실행 (1>0)\n//   첫 발급 → genEquipPDF 후: quote=1, guide=1 → skip (1≤1)\n//   재발급 v2 → genPDF 후: quote=2, guide=1 → 실행 (2>1)",
+              "caption": "도메인 버전 키로 멱등성 — 시간창 없이 단일 진실"
+            }
+          ],
+          "decisions": [
+            {
+              "title": "후크 위치: saveQt → updateQt(pdfUrl)",
+              "context": "saveQt 동기 후크가 5→25초 지연되며 클라이언트 자동 폴링과 race condition.",
+              "options": [
+                "saveQt 후크 + 비동기화로 응답 빨리 반환",
+                "updateQt(pdfUrl) 후크 — 의미적으로도 'PDF가 Drive에 저장된 시점'",
+                "별도 큐로 분리"
+              ],
+              "chosen": "updateQt(pdfUrl) 후크",
+              "rationale": "race condition 해소 + spec 의 원래 의도 '견적 PDF 저장 후 가이드 작성' 과 일치. updateQt 는 genPDF Drive 업로드 직후 fire-and-forget IIFE 에서 호출되므로 동기 후크여도 사용자 체감 없음.",
+              "consequences": "PDF 가 Drive 에 저장되기 전(예: 업로드 실패) 에는 가이드 생성이 트리거되지 않음. 의도된 동작."
+            },
+            {
+              "title": "가이드 멱등성: 견적 버전 ≤ 가이드 버전 이면 skip",
+              "context": "sendQuote → genPDF → updateQt 후크 → generateGuide. sendQuote 가 genEquipPDF 도 호출하면서 후크가 두 번 발동.",
+              "options": [
+                "5분 idempotency 시간창",
+                "후크 호출 자체를 1회로 제한 (관계 추적 복잡)",
+                "도메인 버전 키(quoteVersion vs guideVersion) 비교"
+              ],
+              "chosen": "도메인 버전 키 비교",
+              "rationale": "시간창보다 안전 — 5분 후 같은 견적 버전 재진입에도 차단. 새 견적 버전(재발급) 은 자연스럽게 통과.",
+              "consequences": "row.guide_version 을 항상 유지해야 함(generateGuide 성공 시 guide_version = quoteVersion 기록)."
+            }
+          ],
+          "problems": [
+            {
+              "description": "saveQt 첫 클릭 시 PDF 안 만들어짐(두 번째 클릭은 됨)",
+              "cause": "saveQt 동기 후크 지연 사이에 60초 자동 폴링이 quotes 배열을 통째 교체 → quotes.find(qtId) undefined",
+              "solution": "후크를 updateQt(pdfUrl) 로 이동"
+            },
+            {
+              "description": "Drive 업로드 진행 상황을 사용자가 모름",
+              "cause": "fire-and-forget IIFE",
+              "solution": "5단계 진행 모달 + await 로 변경"
+            },
+            {
+              "description": "장비사양서 PDF 자동 안 만들어짐",
+              "cause": "「장비」 버튼 삭제 후 sendQuote 에서 호출 누락",
+              "solution": "sendQuote 에 genEquipPDF 자동 호출 추가(견적서 실패면 시도 안 함)"
+            },
+            {
+              "description": "가이드 HTML 파일이 같은 회사에 2개씩 생성",
+              "cause": "sendQuote 가 genPDF + genEquipPDF 차례로 호출 → 둘 다 updateQt 트리거 → generateGuide 두 번 실행",
+              "solution": "quoteVersion ≤ guideVersion 이면 skip (도메인 버전 키)"
+            }
+          ],
+          "learnings": [
+            "동기 후크의 응답 지연은 클라이언트의 다른 동시 동작(자동 폴링 등)과 race 한다. spec 단계에서 코드 흐름까지 추적해야 한다.",
+            "후크 위치는 '의미적으로 가장 정확한 사건' 에 두는 게 결과적으로도 가장 안전하다 — saveQt vs updateQt(pdfUrl).",
+            "멱등성은 시간창이 아니라 도메인 버전 키가 단일 진실. 5분 윈도는 보조 안전망으로만.",
+            "사용자가 보는 부수 작업(Drive 업로드 등) 의 진행 상황은 await 로 흡수해 모달에 노출하는 게 silent failure 보다 항상 낫다."
+          ]
+        }
+      ],
+      "changelog": {
+        "added": [
+          "apps_script/GuideMail.gs(660 라인) — getDriveTemplate / callOpenAI / parseScript / mergeTemplate / saveGuideToDrive / generateGuide / callMailer / sendGuideForRow / pollAndSend / sendGuideNow",
+          "apps_script/mailer/Code.gs(50 라인) — bpksmart26 메일 전용 Apps Script",
+          "UNIFIED_COLS 8 컬럼 — guide_script/generated_at/html_url/version/send_request/sent_at/sent_status/error",
+          "GUIDE_STATUS 상수(대기중/발송완료/발송실패) + select 옵션",
+          "NOTION_PROP_MAP 7 필드 + BIDIRECTIONAL_FIELDS 에 guide_send_request 추가",
+          "PDF 5단계 진행 모달 — showPdfProgress / hidePdfProgress (common.js)",
+          "pollAndSend LockService.tryLock(0) + MAX_PER_TICK=30 안전망"
+        ],
+        "changed": [
+          "후크 위치: saveQt → updateQt(pdfUrl) (race condition 해소)",
+          "sendQuote 에서 genPDF 후 genEquipPDF 자동 호출",
+          "Drive 업로드를 fire-and-forget IIFE → await",
+          "PART 마커 매칭을 indexOf → 정규식",
+          "mergeTemplate 치환을 String.replace → split/join ($-토큰 회피)",
+          "generateGuide 가 견적 버전 ≤ 가이드 버전 이면 skip"
+        ],
+        "fixed": [
+          "saveQt 첫 클릭 시 PDF 안 만들어지는 race condition",
+          "PART 3 마커가 부가 텍스트로 매칭 실패",
+          "사용자 입력의 $ 가 mergeTemplate 출력을 깨는 버그",
+          "GPT 코드펜스가 PART 5 에 누수",
+          "장비사양서 PDF 자동 생성 누락",
+          "가이드 HTML 파일이 같은 회사에 2개씩 생성"
+        ],
+        "removed": []
+      },
+      "nextSteps": [
+        "발송 결과 대시보드(성공률/실패 회사 목록) 카드 추가",
+        "가이드 메일 본문 미리보기 모달(발송 전 검수)",
+        "스크립트 톤·길이 A/B 테스트",
+        "장비사양서 PDF 진행 모달도 5단계로 통합",
+        "재발급 시 가이드 자동 발송 옵션(현재는 항상 대기중 reset)"
+      ],
+      "references": [
+        {
+          "title": "Spec(SSOT)",
+          "url": "docs/superpowers/specs/2026-05-09-video-script-email-guide-design.md"
+        },
+        {
+          "title": "8 phase 17 task 계획서",
+          "url": "docs/superpowers/plans/2026-05-09-video-script-email-guide.md"
+        },
+        {
+          "title": "원본 dev note",
+          "url": "docs/dev-notes/2026-05-09_동영상_가이드_메일_자동화_개발노트.md"
+        }
+      ],
+      "claudeHints": "이 프로젝트의 가이드 메일 파이프라인은 smart@paxc(메인) + bpksmart26(메일 전용) 이중 Apps Script. 새 기능은 메인에 작성하고, 발송 자체만 callMailer 로 위임. 발송 멱등성은 항상 도메인 버전 키(guide_sent_version vs guide_version) 우선, 시간창은 보조 안전망. LLM 응답 파싱은 코드펜스 strip + 정규식 매칭(부가 텍스트 허용) 가 디폴트. 사용자 입력을 끼워넣는 치환은 String.replace 가 아니라 split/join. 후크 위치는 saveQt 가 아니라 updateQt(pdfUrl) — 'PDF가 Drive에 저장된 시점' 이 의미적·기술적으로 정확.",
+      "reusablePatterns": [
+        {
+          "name": "이중 Apps Script (소유 계정 + 발송/실행 전용 계정)",
+          "description": "GmailApp 같은 계정-바인딩 API 가 본함 격리를 요구할 때, 작은 Web App 을 별 계정에 두고 메인은 callMailer 로 위임.",
+          "file": "apps_script/mailer/Code.gs"
+        },
+        {
+          "name": "후크 위치는 '의미적으로 가장 정확한 사건'",
+          "description": "saveQt(시트 저장 시점) 가 아니라 updateQt(pdfUrl)(PDF 저장 시점) 처럼 의미 정확한 사건에 후크를 두면 race condition 도 자연스럽게 해소.",
+          "file": "apps_script/Code.gs"
+        },
+        {
+          "name": "도메인 버전 키 멱등성",
+          "description": "시간창이 아니라 quoteVersion vs guideVersion 같은 도메인 버전 비교로 재진입 차단. 시간창은 보조 안전망.",
+          "file": "apps_script/GuideMail.gs"
+        },
+        {
+          "name": "LockService.tryLock(0) + MAX_PER_TICK",
+          "description": "5분 시간 트리거의 동시 실행 + 6분 timeout 안전망. 초과는 다음 틱이 처리.",
+          "file": "apps_script/GuideMail.gs"
+        },
+        {
+          "name": "외부 템플릿 마커는 정규식 + 검증 단계 분리",
+          "description": "indexOf 정확 매칭은 작성자가 마커에 부가 텍스트를 넣으면 깨짐. 정규식(`<!--\\s*PART\\s*N[^>]*?-->`) + 로드 시 5개 마커 모두 검증.",
+          "file": "apps_script/GuideMail.gs"
+        },
+        {
+          "name": "치환은 split/join — String.replace 의 $-토큰 회피",
+          "description": "사용자 입력에 $ 가 있으면 String.replace(string, string) 이 $& / $$ 를 특수 토큰으로 해석. split/join 은 항상 안전.",
+          "file": "apps_script/GuideMail.gs"
+        },
+        {
+          "name": "LLM 응답은 코드펜스 strip 가드 + 정규식 split",
+          "description": "GPT 가 ```markdown ``` 으로 응답하는 케이스를 항상 가정. 시작/끝 펜스 strip 후 `## PART N` 같은 정규식 split.",
+          "file": "apps_script/GuideMail.gs"
+        },
+        {
+          "name": "5단계 진행 모달 + await Drive 업로드",
+          "description": "fire-and-forget IIFE 대신 await 로 진행 상황을 모달에 노출. 차단형(z-index 99999, blur backdrop) + 1.5초 후 자동 닫기.",
+          "file": "common.js"
+        }
+      ]
+    },
+    {
+      "date": "2026-05-08",
+      "mainTask": "Unified-Sheet-Notion-Bidirectional-Sync",
+      "author": "Seonje",
+      "tags": [
+        "notion",
+        "google-sheets",
+        "bidirectional-sync",
+        "unified-schema",
+        "ux",
+        "subagent-driven"
+      ],
+      "tldr": "신청·견적 데이터를 통합정보 시트(44컬럼) 하나로 일원화하고 Notion DB(39속성) 와 양방향 실시간 동기화. 시트는 raw 저장소로 후방화하고 관리자는 견적 웹페이지·노션 두 곳만 보면 운영 가능. 시트→노션은 즉시 push, 노션→시트는 5분 폴링 + 즉시 동기화 버튼. 운영 4필드 양방향, 나머지는 단방향 '되돌리기' 정책. 무한루프 방지는 bidirectional hash 로. 사진 업로드 시점도 step 5(완료 직전) → step 3(매칭 시작) 으로 옮기고 차단 모달 도입해 silent failure 차단.",
+      "features": [
+        {
+          "id": "unified-sheet-44cols",
+          "title": "통합정보 시트(44컬럼) + upsertUnified 사업자번호 매칭 + _safeSync 후크",
+          "type": "feat",
+          "scope": "schema",
+          "status": "completed",
+          "tags": [
+            "sheets",
+            "schema",
+            "upsert",
+            "hook"
+          ],
+          "filesChanged": [
+            "apps_script/Code.gs",
+            "apps_script/NotionSync.gs"
+          ],
+          "context": "신청 28컬럼 + 견적 16컬럼이 별도 시트라 운영자가 같은 회사의 신청·견적을 한 화면에서 보기 어렵고, 노션 동기화 대상 단위가 모호했음. '회사 단위' 단일 표가 필요했고, 같은 사업자가 재신청해도 페이지/노트가 보존되어야 했음.",
+          "implementation": "UNIFIED_COLS 44개(신청 28 + 견적 16, 충돌은 `quote*` prefix) 정의. `bizno` 가 unique 매칭 키. `upsertUnified(app, quote?)` 가 사업자번호로 row 매칭 후 insert/update. `doPost` 5개 case(saveApp/saveQt/updateApp/updateQt/deleteApps) 끝에 `_safeSync(label, fn)` 후크로 upsertUnified + pushToNotion 을 호출하되 try-catch 로 격리 — 노션 호출이 실패해도 시트 저장은 성공. `_enforceTextDate` 가 optional `colName` 을 받아 quoteDate 같은 추가 date 컬럼도 텍스트로 강제. `serializeRow` 가 빈 배열은 빈 셀로 저장(가독성), `_loadUnifiedByBizno` 가 number 컬럼의 빈 셀을 0 이 아닌 빈 문자열로 유지. `rebuildUnified()` 로 신청+견적에서 통합정보를 일괄 재구축(장애 복구용).",
+          "codeSnippets": [
+            {
+              "file": "apps_script/Code.gs",
+              "lang": "javascript",
+              "code": "// doPost 후크 표준 패턴 — 시트 저장은 성공, sync 는 격리\nfunction _safeSync(label, fn) {\n  try {\n    fn();\n  } catch (e) {\n    Logger.log('[' + label + '] sync 실패 (격리): ' + e);\n  }\n}\n\n// saveApp case 내부\nappendRow(SN.APP, ...);\n_safeSync('upsertUnified after saveApp', () => upsertUnified(data));\n_safeSync('pushToNotion after saveApp', () => {\n  var row = _loadUnifiedByBizno(data.bizno);\n  if (row) pushToNotion(row);\n});",
+              "caption": "_safeSync — 노션 실패가 시트 저장을 막지 않도록 격리"
+            }
+          ],
+          "decisions": [
+            {
+              "title": "매칭 키는 사업자번호 (신청ID 가 아님)",
+              "context": "같은 사업자가 재신청할 때마다 신청ID 는 새로 발급되는데, 노션 페이지/메모는 회사 단위로 보존되어야 함.",
+              "options": [
+                "신청 ID 키 (재신청 시 페이지 새로 생성)",
+                "사업자번호 키 (재신청 시 같은 페이지 PATCH)"
+              ],
+              "chosen": "사업자번호 키",
+              "rationale": "운영자가 회사별 히스토리/메모를 한 페이지에서 추적할 수 있어야 함. 재신청 시 같은 페이지 PATCH 로 운영자 메모 보존.",
+              "consequences": "사업자번호가 비어있거나 잘못 입력된 신청은 sync miss → silent skip. 검증 헬퍼(_check*) 가 이를 검출."
+            }
+          ],
+          "problems": [
+            {
+              "description": "같은 사업자 재신청 시 통합정보의 견적 컬럼이 0/[] 로 잘못 표시",
+              "cause": "_loadUnifiedByBizno 가 빈 셀을 Number('')===0 으로 변환. serializeRow 가 빈 배열을 [] JSON 으로 직렬화",
+              "solution": "_loadUnifiedByBizno 의 number 컬럼은 빈 셀이면 빈 문자열 유지, serializeRow 는 빈 배열을 빈 셀로 저장, formatItemsForNotion 도 빈 견적이면 빈 문자열 반환",
+              "prevention": "_diagnoseLastQuoteSync(_force) 진단 함수로 누락 검출"
+            },
+            {
+              "description": "통합정보의 quoteDate 가 자동으로 datetime 변환되어 시간 잘림",
+              "cause": "_enforceTextDate 가 date 컬럼만 처리",
+              "solution": "optional colName 파라미터 추가하고 quoteDate 도 호출"
+            }
+          ],
+          "learnings": [
+            "'회사 단위' 통합 표가 있어야 외부(노션) 와의 sync 단위도 자연스럽게 회사로 정의된다. 시트 분리 채로 sync 를 짜면 단위 충돌이 계속 생긴다.",
+            "후크는 항상 try-catch 격리. 부수 효과 실패가 본 작업(시트 저장) 을 막으면 안 된다."
+          ]
+        },
+        {
+          "id": "notion-bidirectional-sync",
+          "title": "Notion 양방향 sync (39속성, 5분 폴링, 무한루프 방지, _sync_queue retry)",
+          "type": "feat",
+          "scope": "notion-sync",
+          "status": "completed",
+          "tags": [
+            "notion",
+            "bidirectional",
+            "polling",
+            "queue"
+          ],
+          "filesChanged": [
+            "apps_script/NotionSync.gs"
+          ],
+          "context": "운영자가 노션과 시트 양쪽을 봐야 했고, 노션 변경이 시트로 안 흘러 들어와 동기 부재. Notion Webhook 은 베타라 무료 플랜에서 못 씀. 양방향 sync 의 무한루프(시트→노션→시트→노션...) 도 차단해야 함.",
+          "implementation": "(1) `NOTION_PROP_MAP` 39속성 단일 매핑(영문 시트 컬럼 ↔ 한글 노션 속성). `BIDIRECTIONAL_FIELDS = ['status','manager','memo','quoteMemo']` 양방향. 나머지는 단방향 '되돌리기' — 노션에서 수정해도 매 sync 마다 시트값으로 자동 복원. (2) `ensureNotionSchema()` — 빈 DB 에 누락 속성을 GAS 가 자동 보충(옵션 C). (3) 시트→노션 push 는 `_safeSync` 후크로 즉시(<3초). 노션→시트는 GAS Time Trigger(5분) `syncFromNotion()` 이 `last_edited_time > LAST_SYNC_AT` 만 query → `_applyNotionPageToSheet` 가 양방향 4필드만 시트 cell 단위 setValue + 신청·견적 시트 동기 갱신 + 단방향 컬럼 되돌리기 push. (4) **무한루프 방지** — `pushToNotion` 성공 시 양방향 4필드 hash 를 `Script Properties: hash_<bizno>` 에 저장. `_applyNotionPageToSheet` 가 시트 hash 와 마지막 push hash 를 비교 — 같으면 노션 변경 적용(notion wins), 다르면 시트 우선(sheet wins) + 노션 덮어쓰기. (5) `_sync_queue` 시트(자동 생성) — Notion API 실패 시 적재, 다음 5분 폴링에서 재처리, 3회 실패 시 drop. (6) 즉시 동기화 버튼(`syncNotionNow`) — 사이드바에서 운영자가 폴링 안 기다리고 즉시 트리거.",
+          "codeSnippets": [
+            {
+              "file": "apps_script/NotionSync.gs",
+              "lang": "javascript",
+              "code": "// 무한루프 방지 — bidirectional hash 로 last-write-wins\nfunction _bidirectionalHash(unifiedRow) {\n  const subset = {};\n  BIDIRECTIONAL_FIELDS.forEach(f => subset[f] = unifiedRow[f]);\n  return Utilities.computeDigest(\n    Utilities.DigestAlgorithm.MD5,\n    JSON.stringify(subset)\n  ).map(b => (b<0?b+256:b).toString(16).padStart(2,'0')).join('').slice(0,16);\n}\n\n// pushToNotion 성공 시 hash 저장\nPropertiesService.getScriptProperties().setProperty('hash_'+bizno, _bidirectionalHash(row));\n\n// _applyNotionPageToSheet 에서 비교\nconst sheetHash = _bidirectionalHash(currentSheetRow);\nconst lastPushHash = PropertiesService.getScriptProperties().getProperty('hash_'+bizno);\nif (sheetHash === lastPushHash) {\n  // 시트가 push 이후 변경 안 됨 → 노션 wins\n} else {\n  // 시트가 그 사이 변경됨 → sheet wins + 노션 덮어쓰기\n}",
+              "caption": "bidirectional hash 로 last-write-wins — 무한루프 차단의 핵심"
+            }
+          ],
+          "decisions": [
+            {
+              "title": "양방향 범위는 운영 4필드(status/manager/memo/quoteMemo), 나머지는 단방향 '되돌리기'",
+              "context": "전체 39필드를 양방향으로 두면 노션의 자유로운 편집이 시트 raw 데이터를 오염시킴. 단방향만 두면 운영자가 노션에서 상태/메모를 못 바꿔 답답함.",
+              "options": [
+                "전체 양방향 (편집 자유, 데이터 오염 위험)",
+                "전체 단방향 (안전, 운영 답답)",
+                "운영 4필드만 양방향 + 나머지는 되돌리기"
+              ],
+              "chosen": "운영 4필드만 양방향 + 나머지는 되돌리기",
+              "rationale": "운영 단순화 + 데이터 안전을 모두 잡음. 노션에서 단방향 컬럼을 잘못 만져도 다음 sync 가 자동 복원해서 운영자가 안전하게 탐색.",
+              "consequences": "BIDIRECTIONAL_FIELDS 리스트가 단일 출처. 운영 항목 추가 시 이 배열만 갱신하면 됨."
+            },
+            {
+              "title": "양방향 충돌은 시트 우선 (sheet wins)",
+              "context": "같은 4필드를 시트와 노션에서 거의 동시에 수정한 경우.",
+              "options": [
+                "노션 우선 (notion wins)",
+                "시트 우선 (sheet wins) — hash 비교로 시트 변경 감지",
+                "타임스탬프 비교"
+              ],
+              "chosen": "시트 우선 + hash 비교",
+              "rationale": "시트는 raw 저장소(공급사가 직접 입력) 라 신뢰도가 더 높음. hash 비교로 시트 변경 여부를 정확히 감지.",
+              "consequences": "노션에서 변경 후 시트도 변경한 경우 노션 변경은 손실됨. 운영자가 둘 중 하나에만 입력하도록 가이드."
+            }
+          ],
+          "problems": [
+            {
+              "description": "노션 시간이 시트 KST 보다 +9시간 drift",
+              "cause": "_normalizeDate 가 timezone offset 없는 ISO string 생성 → Notion 이 UTC 로 가정하고 사용자 워크스페이스 KST 로 표시 시 +9시간",
+              "solution": "time component 있을 때 '+09:00' offset 명시"
+            },
+            {
+              "description": "옵션 견적요약이 '0원' 으로 표시",
+              "cause": "frontend 옵션 스키마 {name,qty,price,unit} 인데 formatItemsForNotion 이 옛 {name,amount} 가정",
+              "solution": "_optAmount(o) 헬퍼로 양 스키마 호환, qty>1 시 (N SET) 부가 표시"
+            },
+            {
+              "description": "Retry-After 헤더 대소문자 다양",
+              "cause": "정확한 대소문자만 체크",
+              "solution": "case-insensitive iteration"
+            },
+            {
+              "description": "Number('abc') || 0 으로 NaN 이 0 으로 저장",
+              "cause": "NaN 을 0 으로 fallback 하는 잘못된 패턴",
+              "solution": "isNaN(n) ? null : n 로 변경. multi_select 비-JSON 단일값도 보존"
+            }
+          ],
+          "learnings": [
+            "양방향 sync 의 무한루프는 cycle detection 보다 bidirectional hash + last-write-wins 가 훨씬 단순하고 견고.",
+            "외부 시스템의 시간대는 항상 명시적 offset 으로 보내야 한다. 타임존 없는 ISO 는 받는 쪽이 UTC 로 가정.",
+            "운영 발견 이슈 8건 중 5건이 데이터 변환/시간대/스키마 불일치 — 단위 테스트로 잡기 어려우니 실제 운영 데이터로 검증 단계 필수."
+          ]
+        },
+        {
+          "id": "photo-upload-step3-modal",
+          "title": "신청 폼 사진 업로드를 step 3 으로 이동 + 중앙 차단 모달",
+          "type": "refactor",
+          "scope": "ux",
+          "status": "completed",
+          "tags": [
+            "ux",
+            "photo-upload",
+            "modal"
+          ],
+          "filesChanged": [
+            "신청기업_장비신청.html"
+          ],
+          "context": "운영 중 silent failure 보고: 사진은 Drive 에 올라갔는데 시트엔 신청 정보가 없음. 옛 흐름은 step 5 진입 시 사진 업로드(5~30초) + saveApp 을 동시 실행 → 사용자가 '신청 완료' 보고 그 사이 창 닫음.",
+          "implementation": "사진 업로드 시점을 사용자가 능동 인지하는 시점(매칭 시작 = step 3 → step 4) 으로 이동. (1) `_uploadPhotosWithModal(company)` — 화면 중앙 차단 모달(max-width 460px, dim overlay, X 없음, ESC 무시, 외부 클릭 차단, beforeunload confirm) + 진행률 + 실패 시 [다시 시도]/[사진 없이 진행] 자율 복구. 최소 표시 시간 1.5초 + 완료 메시지 0.6초 = 2.1초로 빠른 네트워크에서도 사용자 인지 보장. (2) step 4 매칭 결과는 사진 URL 이 이미 확보된 상태에서 표시. (3) step 5 '신청 확정' 은 saveApp(1~3초) 만 — 사용자 닫기 위험 노출 시간을 5~30초 → 1~3초로 축소.",
+          "codeSnippets": [
+            {
+              "file": "신청기업_장비신청.html",
+              "lang": "javascript",
+              "code": "async function _uploadPhotosWithModal(company) {\n  const start = Date.now();\n  _openUploadModal();\n  try {\n    const urls = await apiUploadPhotos(/* files */);\n    // 최소 표시 시간 1.5초 보장 → 사용자가 모달을 인지\n    const elapsed = Date.now() - start;\n    if (elapsed < 1500) await new Promise(r => setTimeout(r, 1500 - elapsed));\n    _setUploadModalDone();\n    await new Promise(r => setTimeout(r, 600));  // 완료 메시지 0.6s\n    return urls;\n  } catch (e) {\n    _setUploadModalError(e);  // [다시 시도] / [사진 없이 진행]\n    throw e;\n  } finally {\n    _closeUploadModal();\n  }\n}",
+              "caption": "차단 모달 + 최소 표시 시간으로 silent failure 차단"
+            }
+          ],
+          "decisions": [
+            {
+              "title": "사진 업로드는 사용자가 능동 인지하는 시점(매칭 시작) 으로 이동 + 차단 모달",
+              "context": "사진 업로드 ↔ saveApp 사이의 5~30초 갭에서 사용자가 창을 닫으면 Drive 사진은 있지만 시트엔 신청 없음 → silent failure.",
+              "options": [
+                "step 5 유지 + 진행률 표시만 추가",
+                "step 5 유지 + beforeunload confirm",
+                "step 3(매칭 시작) 으로 업로드 이동 + 차단 모달"
+              ],
+              "chosen": "step 3 이동 + 차단 모달",
+              "rationale": "사용자가 '매칭 결과를 받기 위해' 능동적으로 트리거하는 시점이라 닫지 않을 동기가 강함. 차단 모달로 인지 강화. 닫기 위험 노출 시간을 saveApp 1~3초로 축소.",
+              "consequences": "step 3 의 매칭 시작이 약간 느려지지만, 사용자 의도(매칭 결과 보기) 에 맞춰 자연스러운 대기로 인지됨."
+            }
+          ],
+          "problems": [
+            {
+              "description": "차단 모달이 1초 미만 표시되고 사라져 사용자가 인지 못함",
+              "cause": "빠른 네트워크에서 사진 1장 업로드가 1초 미만 끝나거나 이미 URL 이라 shortcircuit",
+              "solution": "최소 표시 시간 1.5초 + 완료 메시지 0.6초 = 총 2.1초 강제"
+            },
+            {
+              "description": "Chrome 광고/프라이버시 확장이 cross-origin POST 차단",
+              "cause": "사용자 환경의 확장 프로그램. 코드 수준 우회 불가",
+              "solution": "명확한 실패 모달 + [다시 시도]/[사진 없이 진행] 자율 복구 + 운영자에게 시크릿 창 안내"
+            }
+          ],
+          "learnings": [
+            "Silent failure 는 '시점 이동' 으로만 해결되는 경우가 많다. 사용자에게 보이지 않는 시점의 부수 작업은 보이는 시점으로 옮겨야 한다.",
+            "차단 모달의 최소 표시 시간은 인지 보장을 위해 1.5초 이상이 필요하다. 빠른 응답에서도 사용자가 '뭔가 진행됐다' 를 인지해야 한다."
+          ]
+        }
+      ],
+      "changelog": {
+        "added": [
+          "통합정보 시트(44컬럼) + UNIFIED_COLS / UNIFIED_ARR / UNIFIED_NUM 상수",
+          "_sync_queue 시트 + 재시도 큐(3회 한도)",
+          "apps_script/NotionSync.gs 신규(약 1300 lines)",
+          "NOTION_PROP_MAP(39속성), BIDIRECTIONAL_FIELDS 4필드",
+          "upsertUnified / rebuildUnified / _safeSync / _reconcileAfterDelete",
+          "pushToNotion / syncFromNotion / _applyNotionPageToSheet",
+          "archiveNotionPage / notionFetch(retry, case-insensitive Retry-After)",
+          "ensureNotionSchema 자동 보충(옵션 C)",
+          "사이드바 노션 즉시 동기화 버튼 + syncNotionNow",
+          "신청 폼 _uploadPhotosWithModal 중앙 차단 모달 + 자율 복구"
+        ],
+        "changed": [
+          "사진 업로드 시점: step 5 → step 3(매칭 시작)",
+          "doPost 5개 case 에 _safeSync 후크 + trace 로그",
+          "_enforceTextDate optional colName 지원 — quoteDate 도 텍스트 강제",
+          "serializeRow 빈 배열은 빈 셀로 저장",
+          "_loadUnifiedByBizno number 컬럼 빈 셀은 빈 문자열 유지"
+        ],
+        "fixed": [
+          "재신청 시 통합정보 견적 컬럼이 0/[] 로 잘못 표시",
+          "노션 시간 +9시간 drift",
+          "옵션 견적요약이 '0원' 으로 표시",
+          "Retry-After 헤더 대소문자 매칭",
+          "Number('abc') || 0 → NaN 0 fallback 패턴",
+          "차단 모달이 빠른 네트워크에서 1초 미만 표시"
+        ],
+        "removed": []
+      },
+      "nextSteps": [
+        "신청 단일 삭제 UI (의도적 제한했으나 필요성 발견 시 추가)",
+        "사진 업로드 부분 실패 감지 강화(현재는 전체 실패만)",
+        "양방향 범위 옵션 1 → 옵션 2 확장 (전화/이메일 등 텍스트성 컬럼)",
+        "_sync_queue 누적 모니터링 자동 알림(20건 초과)",
+        "Notion Webhook 정식 지원 시 폴링 → webhook 전환"
+      ],
+      "references": [
+        {
+          "title": "Spec(SSOT)",
+          "url": "docs/superpowers/specs/2026-05-08-통합정보-노션동기화-design.md"
+        },
+        {
+          "title": "17-task 계획서",
+          "url": "docs/superpowers/plans/2026-05-08-통합정보-노션동기화.md"
+        },
+        {
+          "title": "노션 DB 39속성 카탈로그",
+          "url": "docs/notion-sync/노션DB속성목록.md"
+        },
+        {
+          "title": "사용자 작업 체크리스트",
+          "url": "docs/notion-sync/사용자작업체크리스트.md"
+        },
+        {
+          "title": "원본 dev note",
+          "url": "docs/dev-notes/2026-05-08_통합정보_노션_양방향_동기화_개발노트.md"
+        }
+      ],
+      "claudeHints": "이 프로젝트의 데이터 모델은 통합정보 시트(44컬럼, bizno 가 unique 매칭 키) 가 중심. 노션 sync 는 NOTION_PROP_MAP 단일 출처 + BIDIRECTIONAL_FIELDS 4개만 양방향, 나머지는 '되돌리기'. 새 컬럼 추가 시 (1) UNIFIED_COLS (2) NOTION_PROP_MAP (3) 필요 시 BIDIRECTIONAL_FIELDS 3곳을 갱신해야 양방향 sync 가 자동 동작. doPost 의 부수 효과(노션 push 등) 는 반드시 _safeSync 로 try-catch 격리 — 시트 저장은 사이드 효과 실패에 영향받지 말아야 함. 사진 업로드 같은 시간 걸리는 부수 작업은 사용자 능동 인지 시점으로 옮기고 차단 모달 + 최소 표시 시간 1.5초.",
+      "reusablePatterns": [
+        {
+          "name": "_safeSync(label, fn) 후크 격리",
+          "description": "doPost 등의 본 작업 뒤에 부수 효과(외부 API 호출) 를 try-catch 로 격리. 부수 효과 실패가 본 작업을 막지 않도록.",
+          "file": "apps_script/NotionSync.gs"
+        },
+        {
+          "name": "bidirectional hash + last-write-wins",
+          "description": "양방향 sync 의 무한루프 방지. push 시 hash 저장 → 다음 inbound 에서 시트 현재 hash 와 비교 → 같으면 inbound 적용, 다르면 시트 우선 + 외부 덮어쓰기.",
+          "file": "apps_script/NotionSync.gs"
+        },
+        {
+          "name": "ensure*Schema 자동 보충",
+          "description": "외부 시스템 스키마를 우리가 정의하고, 빈 상태에서 누락 속성을 코드가 자동 추가. 사용자 설치 비용 최소화.",
+          "file": "apps_script/NotionSync.gs"
+        },
+        {
+          "name": "_sync_queue 재시도 큐(3회 한도)",
+          "description": "외부 호출 실패 시 GAS 시트에 적재 → 다음 폴링에서 재처리 → 3회 실패 시 drop + 운영자 로그. 외부 인프라 없이 GAS 내부에서 retry.",
+          "file": "apps_script/NotionSync.gs"
+        },
+        {
+          "name": "사용자 능동 인지 시점 + 차단 모달 + 최소 표시 시간",
+          "description": "Silent failure 위험이 있는 부수 작업은 사용자가 '매칭 시작' 등 능동적으로 트리거하는 시점으로 이동, 차단 모달 + 최소 표시 1.5초 + 자율 복구 버튼.",
+          "file": "신청기업_장비신청.html"
+        },
+        {
+          "name": "외부 API 시간 항상 명시적 timezone offset",
+          "description": "ISO 문자열을 외부로 보낼 때는 +09:00 같은 명시적 offset 필수. 받는 쪽이 UTC 가정하지 않도록.",
+          "file": "apps_script/NotionSync.gs"
+        }
+      ]
+    },
+    {
+      "date": "2026-05-07",
+      "mainTask": "BPK-Smart-Foundation",
+      "author": "Seonje",
+      "tags": [
+        "foundation",
+        "spa",
+        "google-apps-script",
+        "dashboard",
+        "design-system"
+      ],
+      "tldr": "BPK Smart 2026 SPA 의 토대를 정리하고 신청업체 관리 대시보드를 전면 재설계함. SWR 캐시·LockService+CacheService 폴더 관리·견적 version/isLatest 도입으로 백엔드 동시성·중복을 해소했고, 4박스 대시보드를 메트릭바(클릭 필터) + 풀폭 알림카드(중복/변경) + 한줄강제·컬럼리사이저 테이블 + 공정10/물품TOP5 차트 구조로 재구성. 견적 PDF 다운로드의 cross-origin 한계는 base64 + blob URL 패턴으로 우회.",
+      "features": [
+        {
+          "id": "swr-and-folder-concurrency",
+          "title": "SWR 캐시 + LockService·CacheService 기반 회사 폴더 동시성",
+          "type": "feat",
+          "scope": "performance",
+          "status": "completed",
+          "tags": [
+            "swr",
+            "concurrency",
+            "drive",
+            "cache"
+          ],
+          "filesChanged": [
+            "공급기업_관리.html",
+            "신청기업_장비신청.html",
+            "common.js",
+            "api.js",
+            "apps_script/Code.gs"
+          ],
+          "context": "초기 페이지 로딩이 데이터 fetch 완료까지 빈 화면이었고, 신청 동시 제출 시 Drive 검색 인덱스 lag 로 같은 회사 폴더가 2개씩 만들어지는 버그가 있었음.",
+          "implementation": "(1) SWR 패턴 — 페이지 진입 시 localStorage 캐시(`SK.EQ`/`SK.APP`/`SK.QT`)로 즉시 렌더, 백그라운드 `apiCall('getAllData')` 후 재렌더 + 캐시 갱신. 첫 화면 < 200ms 보장. (2) Drive 폴더 생성은 `getOrCreateFolder` 안에서 `LockService.getScriptLock().waitLock(10000)` + `CacheService` 6시간 TTL 로 직렬화. 캐시된 폴더 ID 가 휴지통을 가리킬 수 있으므로 `isTrashed()` 확인 후 무시.",
+          "codeSnippets": [
+            {
+              "file": "apps_script/Code.gs",
+              "lang": "javascript",
+              "code": "function getOrCreateFolder(name, parentId) {\n  const cacheKey = `folder:${parentId}:${name}`;\n  const cached = CacheService.getScriptCache().get(cacheKey);\n  if (cached) {\n    const f = DriveApp.getFolderById(cached);\n    if (!f.isTrashed()) return f;  // 휴지통 폴더는 무시\n  }\n  const lock = LockService.getScriptLock();\n  lock.waitLock(10000);\n  try {\n    // 검색 → 없으면 생성 → 캐시\n  } finally { lock.releaseLock(); }\n}",
+              "caption": "Drive 폴더 동시 생성을 LockService + CacheService 로 직렬화"
+            }
+          ],
+          "decisions": [
+            {
+              "title": "초기 렌더는 SWR(localStorage 캐시) 로, 백엔드는 LockService 로 직렬화",
+              "context": "GAS 단일 진입점에 동시 요청이 몰리면 Drive 검색 인덱스 lag 때문에 같은 폴더가 2개씩 생기고, 그동안 클라이언트는 빈 화면을 본다.",
+              "options": [
+                "프론트는 spinner, 백엔드는 그대로 (간단)",
+                "프론트 SWR + 백엔드 LockService + CacheService",
+                "Firestore 같은 별도 잠금 저장소 도입"
+              ],
+              "chosen": "프론트 SWR + 백엔드 LockService + CacheService",
+              "rationale": "GAS 환경 안에서 외부 의존 없이 실효성 있는 방법. SWR 은 캐시 무효화만 잘 다루면 사용자 체감 속도가 즉시. 폴더 직렬화는 6시간 캐시로 hot path 도 빠르게.",
+              "consequences": "캐시 무효화 책임이 클라이언트에 분산됨. 폴더가 휴지통으로 옮겨진 경우 캐시가 잘못된 ID 를 반환할 수 있어 `isTrashed()` 가드 필수."
+            }
+          ],
+          "problems": [
+            {
+              "description": "Drive 폴더가 회사당 2개씩 생성됨",
+              "cause": "Drive 검색 인덱스의 lag 로 동시 요청 시 둘 다 '없음' 응답을 받음",
+              "solution": "LockService.getScriptLock() + waitLock(10000) 으로 폴더 생성 구간을 직렬화하고 CacheService 로 후속 조회 가속",
+              "prevention": "isTrashed() 가드를 캐시 hit 경로에 항상 둠"
+            }
+          ],
+          "learnings": [
+            "GAS 환경에서는 외부 큐 없이도 LockService+CacheService 조합으로 실용적인 동시성 제어가 가능하다.",
+            "SWR 은 첫 화면 체감 성능을 가장 싸게 끌어올리는 패턴 — 데이터 신선도는 백그라운드 갱신으로 흡수."
+          ]
+        },
+        {
+          "id": "supplier-dashboard-redesign",
+          "title": "신청업체 관리 대시보드 — 메트릭바 + 풀폭 알림카드 + 한줄강제 테이블",
+          "type": "refactor",
+          "scope": "ui",
+          "status": "completed",
+          "tags": [
+            "dashboard",
+            "ui",
+            "design-system",
+            "filter"
+          ],
+          "filesChanged": [
+            "공급기업_관리.html"
+          ],
+          "context": "기존 4박스 그리드(전체/신규/확정완료/검토수정중) 가 정보 위계가 불명확했고, 같은 회사가 여러 신청을 한 케이스(중복/변경) 가 테이블 안에 묻혀 운영자가 놓침. 또 신청 테이블이 `table-layout:auto` 라 컬럼 너비가 들쭉날쭉.",
+          "implementation": "(1) 상단을 메트릭바(전체신청/신규/확정완료 3박스) — 클릭 시 active 상태 + 하단 3px primary 라인 + 테이블 필터 동작. (2) 그 아래 풀폭 알림카드 — `groupAppsByBizno(applications)` 로 회사별 그룹화 후 hasDuplicates/hasChanges 로 분류, 좌측 7px 컬러 dot(초록/주황/보라) + vertical divider 로 시각 위계 부여. (3) 신청 테이블은 `table-layout:fixed` + colgroup + `white-space:nowrap` 으로 한 줄 강제, `_initColResizers` 로 컬럼 폭 드래그 + localStorage(`bpk_app_col_widths_v1`) 저장. (4) 기업명 컬럼 제거 — 그룹 헤더 행에 이미 회사명이 있어 중복. (5) 대시보드 차트는 공정 10종 고정 표시 + 물품 TOP 5(골드/실버/브론즈 강조).",
+          "codeSnippets": [
+            {
+              "file": "공급기업_관리.html",
+              "lang": "css",
+              "code": ".metric-bar { display:grid; grid-template-columns:repeat(3,1fr); gap:14px }\n.metric { padding:20px 24px; min-height:104px;\n          background:#fff; border:1px solid var(--g200);\n          border-radius:var(--r); box-shadow:var(--sh) }\n.metric:hover  { transform:translateY(-2px); box-shadow:0 6px 20px rgba(15,23,42,.08) }\n.metric.active { background:#f5f8ff; border-color:var(--primary-l) }\n.metric.active::after { content:''; position:absolute; left:0; right:0;\n                        bottom:0; height:3px; background:var(--primary) }",
+              "caption": "메트릭바 — 클릭 active 상태에 3px primary 하단 라인으로 시각 강조"
+            }
+          ],
+          "decisions": [
+            {
+              "title": "flex/grid 자식의 min-width:auto 기본값으로 인한 레이아웃 깨짐을 전역 안전망으로 차단",
+              "context": "메트릭바/알림카드/카드/콘텐츠가 좁은 화면에서 일부 잘려 보이는 현상. 자식 콘텐츠가 부모를 밀어내는 표준 동작 때문.",
+              "options": [
+                "각 컴포넌트마다 max-width 개별 지정",
+                "공통 안전망 CSS(.main-wrap/.content/.metric-bar 등에 min-width:0 + box-sizing:border-box)",
+                "JS 로 동적 width 계산"
+              ],
+              "chosen": "공통 안전망 CSS",
+              "rationale": "신규 컴포넌트 추가 시에도 부모 클래스에 안전망이 적용되어 있어 자동 보호. 디자인 시스템 토큰화의 기본기.",
+              "consequences": "min-width:0 이 ellipsis 처리와 결합되어 텍스트가 잘리지 않게 별도 처리 필요(table 셀의 nowrap+ellipsis)."
+            }
+          ],
+          "problems": [
+            {
+              "description": "신청 테이블이 wrap 되어 한 행이 여러 줄로 보임",
+              "cause": "table-layout 의 기본값 auto + 셀 텍스트가 nowrap 아님",
+              "solution": "table-layout:fixed + colgroup 으로 너비 고정 + tbody td 에 white-space:nowrap; overflow:hidden; text-overflow:ellipsis",
+              "prevention": "_initColResizers 로 사용자가 컬럼 폭을 조정하고 LS 에 저장 — 다른 데이터셋에서도 자동 적응"
+            },
+            {
+              "description": "알림 카드의 회사가 100+ 일 때 화면을 가림",
+              "cause": "max-height 미설정",
+              "solution": "max-height:160px + 내부 스크롤"
+            }
+          ],
+          "learnings": [
+            "정보 위계는 '같은 행에 모두 두기' 보다 '풀폭 분리' 가 훨씬 효과적이다. 메트릭과 알림은 의미가 다르므로 시각적으로도 분리해야 인지된다.",
+            "단색 SVG `<symbol>`+`<use>` 패턴은 currentColor 상속으로 톤 일관성을 보장하면서 컬러 이모지 의존을 끊는다."
+          ]
+        },
+        {
+          "id": "quote-versioning-and-pdf",
+          "title": "견적 version/isLatest + base64 cross-origin PDF 다운로드",
+          "type": "feat",
+          "scope": "quote",
+          "status": "completed",
+          "tags": [
+            "versioning",
+            "pdf",
+            "cross-origin"
+          ],
+          "filesChanged": [
+            "apps_script/Code.gs",
+            "공급기업_관리.html",
+            "신청기업_장비신청.html"
+          ],
+          "context": "(1) 견적 재발급 시 이전 버전을 잃지 않으면서 항상 '최신만' 노출해야 함. (2) 고객 페이지의 `<a download>` 가 Drive 의 cross-origin 응답으로 인해 다운로드 대신 새 탭만 열림.",
+          "implementation": "(1) `QT_COLS` 에 `version`/`isLatest`/`pdfHash`/`equipPdfHash` 추가. `saveQuoteWithVersion` 이 같은 appId 의 이전 버전 `isLatest=false` 로 토글 후 새 버전 +1 로 insert. (2) `getLatestQuotePdf({appId, includeBase64:true})` 가 PDF 를 base64 로 함께 반환 → 클라이언트가 `b64toBlob` + `URL.createObjectURL` + `<a download>` 패턴으로 진짜 다운로드. (3) 같은 회사에 견적이 여러 appId 에 흩어진 경우 우선 최신 신청의 appId 에서 검색, miss 면 회사 폴더 전체에서 `BPK_견적서_*.pdf` 최신 시간순 fallback. (4) pdfHash 동일 시 Drive 재업로드 skip 으로 속도 개선.",
+          "codeSnippets": [
+            {
+              "file": "공급기업_관리.html",
+              "lang": "javascript",
+              "code": "// GAS 측 — base64 인코딩된 데이터를 함께 반환\n// getLatestQuotePdf({appId, includeBase64:true}) → { ok:true, url, base64:'JVBERi...' }\nconst blob = b64toBlob(res.base64, 'application/pdf');\nconst url = URL.createObjectURL(blob);\nconst a = document.createElement('a');\na.href = url; a.download = `BPK_견적서_${company}.pdf`;\na.click();",
+              "caption": "Drive cross-origin 우회 — base64 → Blob → object URL → a.click"
+            }
+          ],
+          "decisions": [
+            {
+              "title": "PDF 다운로드는 항상 base64+blob 경로로 통일",
+              "context": "Drive 의 직접 링크 다운로드는 호스트 환경(외부 도메인) 에서 cross-origin 으로 차단되거나 새 탭만 열림.",
+              "options": [
+                "Drive 직접 링크 + window.open",
+                "GAS 가 base64 로 PDF 를 반환 → 클라이언트가 blob URL 생성 + a.click",
+                "프록시 서버 도입"
+              ],
+              "chosen": "GAS base64 + 클라이언트 blob URL",
+              "rationale": "추가 인프라 없이 호스트 환경에 무관하게 동작. base64 인코딩 비용은 평균 PDF 1MB 수준이라 무시 가능.",
+              "consequences": "응답 크기가 base64 만큼 늘어 ~33% 오버헤드. PDF prefetch 패턴으로 사용자 체감 다운로드 시간을 0 에 가깝게 줄임(다음날 작업)."
+            }
+          ],
+          "problems": [
+            {
+              "description": "같은 회사가 여러 신청을 했는데 잘못된 PDF 가 다운로드됨",
+              "cause": "apps.find(... bizno) 가 첫 번째 매칭만 반환 — 가장 최신 신청이 아님",
+              "solution": "apps.filter + sort(date DESC) → [0]. 그 appId 에 견적이 없으면 회사 폴더 전체에서 BPK_견적서_*.pdf 최신 시간순 fallback"
+            }
+          ],
+          "learnings": [
+            "Drive 같은 다른 도메인 자원을 다운로드 시키려면 항상 자체 응답 + blob 우회가 필요하다. window.open 은 새 탭만 연다.",
+            "버전 컬럼만 두는 게 아니라 `isLatest` 플래그를 같이 두면 '최신만' 쿼리가 O(N) 스캔 없이 가능."
+          ]
+        }
+      ],
+      "changelog": {
+        "added": [
+          "SWR 패턴 + LockService/CacheService 폴더 동시성",
+          "견적 version/isLatest/pdfHash 컬럼 + 재발급 흐름",
+          "메트릭바(클릭 필터) + 풀폭 알림카드 + 한줄강제 테이블 + 컬럼 리사이저",
+          "공정 10종 고정 차트 + 물품 TOP5 순위 강조",
+          "단색 SVG <symbol>+<use> 아이콘 시스템"
+        ],
+        "changed": [
+          "신청 테이블 layout fixed + colgroup, 기업명 컬럼 제거",
+          "사이드바 컬러 톤 → 라이트 + 단색 아이콘"
+        ],
+        "fixed": [
+          "Drive 회사 폴더 동시 생성 시 중복 폴더 생성",
+          "휴지통 폴더가 캐시에 남는 케이스(isTrashed 가드)",
+          "견적 v2 PDF cross-origin 다운로드 실패",
+          "같은 회사 다중 신청 시 잘못된 PDF 반환"
+        ],
+        "removed": []
+      },
+      "nextSteps": [
+        "공정 10종 정의를 별도 JS 파일로 분리해 고객·공급사 양쪽 import (SSOT)",
+        "물품 빈도 차트 카운팅 정책(raw vs 확정만 vs 회사별 unique) 결정",
+        "메트릭바 모바일 반응형 (3컬럼 → 줄바꿈)"
+      ],
+      "references": [
+        {
+          "title": "초기 발견 이슈",
+          "url": "PROBLEMS.md"
+        },
+        {
+          "title": "적용 수정 사항",
+          "url": "FIXES.md"
+        },
+        {
+          "title": "원본 dev note",
+          "url": "docs/dev-notes/2026-05-07_BPK_Smart_2026_개발노트.md"
+        }
+      ],
+      "claudeHints": "bpksmart2026 은 Vanilla HTML/JS + Google Apps Script + Google Sheets/Drive 만 사용하는 SPA 2개(공급기업_관리.html / 신청기업_장비신청.html) 구조. 외부 자원(Drive 등) 응답은 항상 cross-origin 차단을 가정하고 base64+blob URL 우회 패턴을 디폴트로 쓰자. Drive 폴더 조작은 반드시 getOrCreateFolder + LockService + CacheService + isTrashed 가드로. 신규 컴포넌트는 메트릭바와 동일한 안전망(min-width:0 + box-sizing:border-box) 을 부모에 두어 레이아웃 깨짐을 방지.",
+      "reusablePatterns": [
+        {
+          "name": "SWR(localStorage) 즉시 렌더 + 백그라운드 갱신",
+          "description": "페이지 진입 시 LS 캐시(SK.EQ/APP/QT)로 즉시 화면 그리고, getAllData 응답이 오면 재렌더 + 캐시 갱신. 첫 화면 < 200ms 보장.",
+          "file": "공급기업_관리.html"
+        },
+        {
+          "name": "LockService + CacheService + isTrashed 가드",
+          "description": "GAS 환경에서 Drive 폴더/리소스의 동시 생성 직렬화 + 캐시. 캐시 hit 경로에서 휴지통 체크 필수.",
+          "file": "apps_script/Code.gs"
+        },
+        {
+          "name": "base64 + Blob URL cross-origin PDF 다운로드",
+          "description": "Drive 같은 외부 도메인 자원을 진짜 다운로드 시키려면 GAS 가 base64 로 반환 → 클라가 b64toBlob+URL.createObjectURL+a.click.",
+          "file": "공급기업_관리.html"
+        },
+        {
+          "name": "version + isLatest 이중 키 버전 관리",
+          "description": "같은 appId 의 이전 버전 isLatest=false 토글 후 새 버전 +1 insert. 모든 버전 보존 + '최신만' O(N) 스캔 없이 조회.",
+          "file": "apps_script/Code.gs"
+        },
+        {
+          "name": "단색 SVG <symbol> + <use> 아이콘 시스템",
+          "description": "한 곳에 <symbol> 정의, currentColor 상속으로 부모 color CSS 가 색 결정. 컬러 이모지 의존 차단 + 톤 일관성.",
+          "file": "공급기업_관리.html"
+        }
+      ]
+    },
+    {
+      "date": "2026-05-07",
+      "mainTask": "PDF-Engine-Switch-jsPDF",
+      "author": "Seonje",
+      "tags": [
+        "pdf",
+        "jspdf",
+        "fonts",
+        "ux",
+        "quote"
+      ],
+      "tldr": "견적서 PDF 엔진을 html2canvas(이미지 캡처) → jsPDF 직접 그리기(좌표 기반)로 전면 교체. 한자/한글-숫자-특수문자 자간 압축, 캡처 시 화면 깜빡임, 1~3MB 사이즈, 검색·복사 불가 문제를 한 번에 해결. 부수로 견적 모달 옵션(수기 입력) + 행 클릭 상세 모달 + sendQuote 자동 PDF 발급 + 사진 onerror fallback + PDF prefetch + OG/SEO 메타까지 정리.",
+      "features": [
+        {
+          "id": "pdf-engine-jspdf-rewrite",
+          "title": "PDF 엔진 교체 — html2canvas → jsPDF 직접 그리기 + Source Han Sans 임베딩",
+          "type": "refactor",
+          "scope": "pdf",
+          "status": "completed",
+          "tags": [
+            "jspdf",
+            "fonts",
+            "performance"
+          ],
+          "filesChanged": [
+            "assets/fonts/SourceHanSansKR-Regular-KR.js",
+            "assets/fonts/SourceHanSansKR-Bold-KR.js",
+            "assets/pdf-font-loader.js",
+            "assets/pdf-quote-generator.js",
+            "공급기업_관리.html",
+            "pdf_test.html"
+          ],
+          "context": "기존 html2canvas 방식의 한계: (1) 한글-영문-숫자-특수문자 mix 시 자간 압축 (2) PDF 1~3MB(이미지 기반) (3) 캡처 직전 템플릿이 화면에 노출되어 깜빡임 (4) 텍스트 검색·복사 불가. 화면 가림막(z-index:99999 mask), off-screen 캡처(left:-9999) 등 회피책을 시도했지만 자간 문제가 근본 해결 안 됨.",
+          "implementation": "엔진 자체 교체. (1) Source Han Sans Korean(Adobe·Google, 한자 8,139자) OTF → otf2ttf → pyftsubset(한글+한자+라틴+기호) → base64 → ~6MB JS 모듈로 임베딩. Regular/Bold 합계 ~12MB, 첫 PDF 생성 시 lazy load + 캐시. (2) jsPDF 좌표 기반(mm 단위, A4 = 210×297) 으로 견적서/장비사양서/신청사진 페이지를 직접 그림. (3) `_drawCell(pdf, x, y, w, h, text, opts)` 헬퍼가 표 셀의 border + 텍스트 align + 수직 중앙(`y + h/2 + fontMm × 0.36` baseline 보정) 처리. (4) 제목용 `_drawSpacedText` 로 자간 분산. (5) 기존 `genPDF`/`genEquipPDF` 시그니처는 유지하고 내부만 교체 — `_legacyGenPdfHtml2Canvas` 로 보존(롤백용).",
+          "codeSnippets": [
+            {
+              "file": "공급기업_관리.html",
+              "lang": "javascript",
+              "code": "async function genPDF(qtId) {\n  const q = quotes.find(x => x.id === qtId); if(!q) return;\n  const a = applications.find(x => x.id === q.appId) || {};\n  const eqInfoList = q.items.map(item => equipment.find(...) || {...item});\n  try {\n    showApiLoading('PDF 폰트 준비 중...');\n    await ensurePdfFonts();   // ← 첫 호출만 4MB lazy load\n    const jikin = await loadJikin();\n    const [eqPhotos, productPhotos, spacePhotos] = await Promise.all([...]);\n    showApiLoading('견적서 PDF 생성 중...');\n    const pdf = await buildQuotePdf(q, a, eqInfoList, eqPhotos, jikin,\n                                    productPhotos, spacePhotos);\n    pdf.save(fileName);       // ← 실제 다운로드\n    if (API_ENABLED) { /* hash 비교 후 Drive 백업 */ }\n  } finally { hideApiLoading(); }\n}",
+              "caption": "genPDF — 함수 시그니처 유지, 내부만 jsPDF 직접 그리기로 교체"
+            }
+          ],
+          "decisions": [
+            {
+              "title": "엔진을 jsPDF 직접 그리기로 교체 (회피책 누적 대신)",
+              "context": "html2canvas 의 자간 압축은 캡처 width 옵션·flex 컨테이너 등 어떤 조합으로도 일관되게 잡히지 않았다. 회피책을 쌓을수록 모서리 케이스가 늘어남.",
+              "options": [
+                "html2canvas 유지 + 가림막/off-screen 회피책 더 정교화",
+                "PDF.js / pdfmake 등 다른 라이브러리",
+                "jsPDF 좌표 기반 직접 그리기 + Source Han Sans 임베딩"
+              ],
+              "chosen": "jsPDF 좌표 기반 직접 그리기",
+              "rationale": "이미지 캡처 의존 자체를 끊으면 자간/화면 노출/사이즈/검색 4문제가 동시에 해결됨. jsPDF 는 글꼴 임베딩만 해결하면 충분히 성숙한 API.",
+              "consequences": "글꼴 라이센스/사이즈 부담(~12MB). subset 으로 4.7MB 까지 줄였고 lazy load 로 첫 사용 시 1회만 발생. 좌표 계산 코드량은 늘었지만 모서리 케이스가 훨씬 줄어듦."
+            },
+            {
+              "title": "글꼴은 Source Han Sans Korean(한자 8,139자 포함)",
+              "context": "한자(見積書/合計金額/貴中)·한글-숫자-특수문자 mix 가 자주 등장.",
+              "options": [
+                "Google Fonts NanumGothic/Myeongjo (한자 0개)",
+                "jsdelivr Pretendard (URL 404 — HTML 페이지 반환됨)",
+                "GitHub notofonts/korean (모든 URL 막힘)",
+                "KoPubWorld (모든 URL 막힘)",
+                "Source Han Sans Korean OTF (사용자가 직접 다운로드)"
+              ],
+              "chosen": "Source Han Sans Korean OTF",
+              "rationale": "필요한 한자/한글/라틴/기호 모두 포함된 유일한 옵션. Adobe·Google 공동 개발로 라이센스도 명확.",
+              "consequences": "OTF → otf2ttf → pyftsubset 변환 파이프라인이 빌드에 추가됨. subset 으로 4.7MB. base64 인코딩 후 ~6MB JS 모듈."
+            }
+          ],
+          "problems": [
+            {
+              "description": "`Cannot read properties of undefined (reading 'widths')` 에러",
+              "cause": "Pretendard URL 이 jsdelivr 에서 404 HTML 페이지를 반환 → base64 디코딩이 깨짐",
+              "solution": "URL 검증 후 Source Han Sans Korean 으로 교체 + 임베딩"
+            },
+            {
+              "description": "1페이지 글자만 자간 압축",
+              "cause": "inner div 의 flex column 적용 시 html2canvas 부작용",
+              "solution": "엔진 자체 교체"
+            },
+            {
+              "description": "OTF 를 jsPDF 가 직접 못 다룸",
+              "cause": "jsPDF 는 TTF 권장",
+              "solution": "otf2ttf 로 변환 후 fontTools pyftsubset 으로 필요한 글리프만 남긴 TTF 를 임베딩"
+            }
+          ],
+          "learnings": [
+            "이미지 기반 PDF 의 자간/화면 노출/사이즈 문제는 회피책으로 누적해서 못 잡는다. 엔진을 갈아끼우는 게 결국 빠르다.",
+            "한자가 필요한 한국어 PDF 는 Source Han Sans Korean 이 사실상 유일한 무료 선택지(한자 8,139자).",
+            "jsPDF 폰트 임베딩은 OTF 가 아니라 TTF + subset 으로 진입. fontTools pyftsubset 이 표준 도구."
+          ]
+        },
+        {
+          "id": "quote-modal-options-and-detail",
+          "title": "견적 모달 옵션(수기) + 행 클릭 상세 + sendQuote 자동 PDF",
+          "type": "feat",
+          "scope": "quote",
+          "status": "completed",
+          "tags": [
+            "modal",
+            "options",
+            "ux"
+          ],
+          "filesChanged": [
+            "공급기업_관리.html",
+            "apps_script/Code.gs",
+            "신청기업_장비신청.html"
+          ],
+          "context": "(1) 견적 항목 외에 운반·설치비/추가 노즐 같은 수기 옵션 입력이 필요. (2) 행 어디든 클릭해서 상세 모달이 열려야 운영자 동선이 짧음. (3) 견적 발급 후 사용자가 별도 [PDF] 버튼을 또 눌러야 했음.",
+          "implementation": "(1) `QT_COLS` 에 `options` 컬럼 추가, `QT_ARR = ['items','options']` 로 직렬화. 모달에 옵션 row 를 견적 항목과 정확히 같은 폭으로 배치. (2) 옵션 가격 정책 — `total += op.price` (수량 곱셈 X). 수량은 PDF 의 수량 컬럼 표시용. PDF 에 `[옵션]옵션명` 라벨로 단위 SET 고정. (3) `openQuoteDetail(qtId)` / `openProdDetail(eqId)` 행 클릭 상세 모달 — 액션 버튼 셀에 `event.stopPropagation()` 으로 클릭 충돌 차단. (4) `sendQuote` 끝에서 `await genPDF(qt.id)` 자동 호출 → 발급과 동시에 다운로드+Drive 백업. (5) 행 액션 버튼을 `[수정] [버전(N)]` 두 개로 축소(PDF/확정/장비PDF/Drive열기 제거 — 자동화/모달로 흡수).",
+          "codeSnippets": [
+            {
+              "file": "공급기업_관리.html",
+              "lang": "javascript",
+              "code": "// 옵션 가격 정책 — 수량 곱셈 없음\nfunction calcQTotal(items, options) {\n  let total = items.reduce((s, it) => s + (Number(it.price)||0) * (Number(it.qty)||1), 0);\n  for (const op of (options||[])) total += Number(op.price)||0;  // qty 곱셈 X\n  return total;\n}",
+              "caption": "옵션의 price 는 그 옵션의 합계 금액 — 수량은 표시용"
+            }
+          ],
+          "decisions": [
+            {
+              "title": "옵션 가격은 수량 곱셈 안 함 (사용자 입력 그대로)",
+              "context": "옵션 항목의 의미가 '단가×수량' 이 아니라 '운반·설치 일괄' 같은 lump-sum 인 경우가 대부분.",
+              "options": [
+                "옵션도 단가×수량 으로 계산 (견적 항목과 동일)",
+                "옵션은 입력값 그대로 (수량은 표시용)"
+              ],
+              "chosen": "옵션은 입력값 그대로",
+              "rationale": "운반/설치비/노즐 세트 같은 옵션은 운영자가 합계를 직접 적는 게 자연스러움. 수량 곱셈 의도가 아닌 입력을 곱셈하면 오류가 큼.",
+              "consequences": "PDF/시트/노션 표시까지 같은 규칙으로 통일 필요. _optAmount 헬퍼로 양 스키마(price/amount) 호환."
+            }
+          ],
+          "problems": [
+            {
+              "description": "행 클릭과 액션 버튼 클릭이 충돌",
+              "cause": "버튼이 행 안에 있고 행에 onclick 이 있어서 둘 다 발동",
+              "solution": "액션 버튼 셀에 event.stopPropagation() 호출"
+            }
+          ],
+          "learnings": [
+            "행 클릭 모달은 운영자 동선을 가장 많이 단축시킨다. 단 액션 버튼과의 충돌은 stopPropagation 으로 명확히 분리.",
+            "옵션 모달은 견적 항목 모달과 정확히 같은 폭/단위 규칙으로 두면 사용자가 차이를 의식하지 않는다."
+          ]
+        },
+        {
+          "id": "photo-onerror-and-pdf-prefetch",
+          "title": "사진 onerror fallback + PDF prefetch 캐시",
+          "type": "feat",
+          "scope": "ux",
+          "status": "completed",
+          "tags": [
+            "photo",
+            "prefetch",
+            "performance"
+          ],
+          "filesChanged": [
+            "공급기업_관리.html",
+            "신청기업_장비신청.html"
+          ],
+          "context": "(1) 신청 상세 모달의 raw URL 사진이 일부 케이스에서 깨짐. (2) 고객 페이지의 PDF 다운로드 클릭 후 응답 대기 시간이 수 초.",
+          "implementation": "(1) onerror fallback 패턴 — 99% 는 raw URL 즉시 표시, 실패한 사진만 GAS 경유 base64 복구. 양쪽 다 실패 시 빨강 박스 + 원본 새 탭 클릭. (2) `_lookupPdfCache` + `_lookupPdfInflight` — 신청 현황 조회 결과 표시 후 setTimeout(100) 으로 prefetch 시작. 사용자가 결과 보는 5~10초 동안 prefetch 완료 → [PDF 다운로드] 클릭 시 캐시 hit → 즉시 a.click.",
+          "codeSnippets": [
+            {
+              "file": "신청기업_장비신청.html",
+              "lang": "javascript",
+              "code": "const _lookupPdfCache = {};\nconst _lookupPdfInflight = {};\nfunction _prefetchQuotePdf(app) {\n  if (_lookupPdfCache[app.id]) return;\n  if (_lookupPdfInflight[app.id]) return;\n  _lookupPdfInflight[app.id] = true;\n  apiCall('getLatestQuotePdf', { appId: app.id, bizno: app.bizno, includeBase64: true })\n    .then(res => { if (res?.ok && res.base64) _lookupPdfCache[app.id] = res; })\n    .finally(() => { delete _lookupPdfInflight[app.id]; });\n}",
+              "caption": "결과 표시 후 setTimeout(100)으로 prefetch — 클릭 시점엔 캐시 hit"
+            }
+          ],
+          "decisions": [],
+          "problems": [],
+          "learnings": [
+            "onerror fallback 은 image 로드 실패가 드물어도 운영 중 신뢰도를 크게 높인다. 무한 루프 방지로 fallbackTried 플래그 필수.",
+            "prefetch + inflight gate 는 사용자 인지 시간 안에 응답을 가져오는 가장 단순한 UX 전략."
+          ]
+        }
+      ],
+      "changelog": {
+        "added": [
+          "Source Han Sans Korean(한자 8,139자) base64 lazy load 폰트 시스템",
+          "buildQuotePdf / buildEquipPdf / drawQuotePage / drawEquipPage / drawSubmissionPhotoPages",
+          "_drawCell, _drawSpacedText jsPDF 유틸",
+          "견적 모달 options(수기) + 신청 현황 조회 옵션 섹션",
+          "openQuoteDetail / openProdDetail 행 클릭 상세 모달",
+          "_appPhotoErr onerror fallback + _appPhotoOpen",
+          "_lookupPdfCache + _prefetchQuotePdf",
+          "OG/Twitter Card 메타 태그 11종 (assets/og-image.png 1200×630)",
+          "pdf_test.html (PDF 검증 페이지)"
+        ],
+        "changed": [
+          "genPDF/genEquipPDF 내부 구현을 jsPDF 직접 그리기로 교체 (시그니처 유지)",
+          "sendQuote 끝에서 genPDF 자동 호출",
+          "견적 행 액션 버튼을 [수정] [버전(N)] 두 개로 정리",
+          "버전 모달 PDF 컬럼을 [견적] [장비] 다운로드 버튼으로",
+          "알림 카드 칩 디자인 — dot+ring + vertical divider + 카운트 강조"
+        ],
+        "fixed": [
+          "한자/한글-숫자-특수문자 mix 시 자간 압축",
+          "PDF 캡처 직전 화면 노출 깜빡임",
+          "PDF 사이즈 1~3MB → ~500KB",
+          "신청 폼 테스트 샘플 자동입력 운영 노출",
+          "행 클릭과 액션 버튼 클릭 충돌"
+        ],
+        "removed": [
+          "SAMPLE_COMPANIES 5개 + fillSample() (운영 페이지)",
+          "[PDF] [확정] [장비PDF] [☁ Drive열기] 액션 버튼들 (자동화/모달로 흡수)",
+          "사이드바 견적서 관리 배지 DOM"
+        ]
+      },
+      "nextSteps": [
+        "_legacyGenPdfHtml2Canvas/_legacyGenEquipPdfHtml2Canvas 정리 (1~2주 안정 운영 후)",
+        "html2canvas 라이브러리 import 자체 제거",
+        "pdf_test.html 운영에서 제거 또는 .gitignore",
+        "폰트 1,800자 subset 으로 1MB 이하 시도 검토",
+        "GAS 재배포 (QT_COLS 의 options 컬럼 적용)"
+      ],
+      "references": [
+        {
+          "title": "원본 dev note",
+          "url": "docs/dev-notes/2026-05-07_PDF_엔진_전환_및_기능_정리_개발노트.md"
+        }
+      ],
+      "claudeHints": "이 프로젝트의 PDF 생성은 jsPDF 좌표 기반 직접 그리기. ensurePdfFonts() 가 Source Han Sans Korean(Regular/Bold ~12MB) 을 첫 호출에 lazy load 하므로 첫 견적 발급은 폰트 다운로드 포함 5~10초가 정상. 표 셀은 항상 _drawCell 헬퍼로 — border + align + 수직 중앙 baseline 보정이 들어가 있다. 옵션 가격은 수량 곱셈을 절대 하지 않는다 — 입력값이 그 옵션의 합계 금액이다. 새로운 PDF 영역을 만들 땐 _legacyGenPdfHtml2Canvas 가 아니라 buildQuotePdf 쪽을 본떠야 한다.",
+      "reusablePatterns": [
+        {
+          "name": "jsPDF 좌표 기반 표 셀 _drawCell 헬퍼",
+          "description": "border + 텍스트 align + 수직 중앙 baseline 보정(y + h/2 + fontMm*0.36)을 캡슐화. 새 표를 만들 때 항상 이 헬퍼 사용.",
+          "file": "assets/pdf-quote-generator.js"
+        },
+        {
+          "name": "폰트 lazy load + jsPDF 등록",
+          "description": "ensurePdfFonts() 가 base64 JS 모듈을 첫 사용 시 1회만 import. registerPdfFonts(pdf) 가 jsPDF 인스턴스에 등록.",
+          "file": "assets/pdf-font-loader.js"
+        },
+        {
+          "name": "이미지 onerror 자동 fallback",
+          "description": "raw URL 실패 시 GAS 경유 base64 로 복구. data-fallback-tried 로 무한 루프 차단.",
+          "file": "공급기업_관리.html"
+        },
+        {
+          "name": "prefetch + inflight gate 캐시",
+          "description": "결과 표시 직후 setTimeout 으로 prefetch 시작, 인플라이트 중복 호출 차단, 클릭 시점 캐시 hit.",
+          "file": "신청기업_장비신청.html"
+        },
+        {
+          "name": "사용자 액션 버튼은 event.stopPropagation()",
+          "description": "행 클릭 모달과 행 안 액션 버튼이 공존할 때, 버튼 셀에서 propagation 차단.",
+          "file": "공급기업_관리.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<!-- END_DEV_NOTES_DATA -->
+
+<script>
+(function() {
+  'use strict';
+
+  const dataEl = document.getElementById('dev-notes-data');
+  let data;
+  try {
+    data = JSON.parse(dataEl.textContent);
+  } catch (e) {
+    console.error('Failed to parse dev notes data:', e);
+    data = { project: 'Unknown', entries: [] };
+  }
+
+  // Set project name
+  document.getElementById('sidebar-project').textContent = data.project || 'Project';
+  document.title = (data.project || 'Project') + ' — Develop Note';
+
+  // Stats
+  document.getElementById('stat-days').textContent = data.entries.length;
+  let featureCount = 0;
+  data.entries.forEach(e => featureCount += (e.features || []).length);
+  document.getElementById('stat-features').textContent = featureCount;
+
+  // Last updated
+  if (data.entries.length > 0) {
+    const dates = data.entries.map(e => e.date).sort();
+    document.getElementById('last-updated').textContent = 'Last: ' + dates[dates.length - 1];
+  }
+
+  // Theme handling
+  const themeToggle = document.getElementById('theme-toggle');
+  const savedTheme = localStorage.getItem('devnote-theme') || 'light';
+  applyTheme(savedTheme);
+  themeToggle.onclick = () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    localStorage.setItem('devnote-theme', next);
+  };
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    themeToggle.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    document.getElementById('hljs-light').disabled = theme === 'dark';
+    document.getElementById('hljs-dark').disabled = theme !== 'dark';
+  }
+
+  // Sort entries: newest first
+  data.entries.sort((a, b) => b.date.localeCompare(a.date));
+
+  let currentFeatureId = null;
+
+  function renderSidebar(filter) {
+    const list = document.getElementById('sidebar-list');
+    list.innerHTML = '';
+    filter = (filter || '').toLowerCase().trim();
+
+    data.entries.forEach((entry, dateIdx) => {
+      const features = (entry.features || []).filter(f => {
+        if (!filter) return true;
+        const hay = [f.title, f.context, f.implementation, (f.tags||[]).join(' '), entry.mainTask].join(' ').toLowerCase();
+        return hay.includes(filter);
+      });
+      if (features.length === 0 && filter) return;
+
+      const group = document.createElement('div');
+      group.className = 'date-group' + (dateIdx === 0 ? '' : '');
+      const header = document.createElement('div');
+      header.className = 'date-header';
+      header.innerHTML = `
+        <svg class="date-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        <span class="date-label">${entry.date}${entry.mainTask ? ' · ' + escapeHtml(entry.mainTask) : ''}</span>
+        <span class="date-count">${features.length}</span>
+      `;
+      header.onclick = () => group.classList.toggle('collapsed');
+      group.appendChild(header);
+
+      const ul = document.createElement('ul');
+      ul.className = 'feature-list';
+      features.forEach(f => {
+        const li = document.createElement('li');
+        li.className = 'feature-item';
+        li.dataset.featureId = f.id;
+        li.innerHTML = `
+          <span class="feature-type-badge ${f.type||'chore'}">${f.type||'chore'}</span>
+          <span class="feature-title-text">${escapeHtml(f.title)}</span>
+        `;
+        li.onclick = () => selectFeature(entry, f);
+        ul.appendChild(li);
+      });
+      group.appendChild(ul);
+      list.appendChild(group);
+    });
+  }
+
+  function selectFeature(entry, feature) {
+    currentFeatureId = feature.id;
+    document.querySelectorAll('.feature-item').forEach(el => {
+      el.classList.toggle('active', el.dataset.featureId === feature.id);
+    });
+    renderContent(entry, feature);
+    // Close sidebar on mobile
+    if (window.innerWidth <= 768) {
+      document.querySelector('.sidebar').classList.remove('open');
+    }
+    // Scroll content to top
+    document.querySelector('.main').scrollTop = 0;
+  }
+
+  function renderContent(entry, feature) {
+    const content = document.getElementById('content');
+    const md = (s) => s ? marked.parse(s, { breaks: true }) : '';
+
+    let html = `
+      <div class="feature-header">
+        <div class="breadcrumb">
+          <span class="breadcrumb-item">${escapeHtml(data.project)}</span>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-item">${entry.date}</span>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-item">${escapeHtml(entry.mainTask || '')}</span>
+        </div>
+        <h1 class="feature-h1">${escapeHtml(feature.title)}</h1>
+        <div class="meta-row">
+          <span class="feature-type-badge ${feature.type||'chore'}">${feature.type||'chore'}${feature.scope?'('+escapeHtml(feature.scope)+')':''}</span>
+          <span class="status-badge ${(feature.status||'completed').replace(/\s+/g,'-')}">${feature.status||'completed'}</span>
+          ${(feature.tags && feature.tags.length) ? `<div class="tags-row">${feature.tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+        </div>
+      </div>
+    `;
+
+    if (entry.tldr) {
+      html += `<section class="section"><div class="section-title">TL;DR</div><div class="prose">${md(entry.tldr)}</div></section>`;
+    }
+    if (feature.context) {
+      html += `<section class="section"><div class="section-title">Context</div><div class="prose">${md(feature.context)}</div></section>`;
+    }
+    if (feature.implementation) {
+      html += `<section class="section"><div class="section-title">Implementation</div><div class="prose">${md(feature.implementation)}</div></section>`;
+    }
+
+    if (feature.codeSnippets && feature.codeSnippets.length) {
+      html += `<section class="section"><div class="section-title">Key Code</div>`;
+      feature.codeSnippets.forEach((sn, i) => {
+        const code = escapeHtml(sn.code || '');
+        const lang = sn.lang || 'plaintext';
+        html += `
+          <div class="code-snippet">
+            <div class="code-snippet-header">
+              <span>${escapeHtml(sn.file || '')} · ${escapeHtml(lang)}</span>
+              <button class="copy-btn" data-code-idx="${i}">Copy</button>
+            </div>
+            <pre><code class="language-${lang}">${code}</code></pre>
+            ${sn.caption ? `<div class="prose" style="padding:8px 14px;font-size:13px;color:var(--text-muted);">${escapeHtml(sn.caption)}</div>` : ''}
+          </div>
+        `;
+      });
+      html += `</section>`;
+    }
+
+    if (feature.decisions && feature.decisions.length) {
+      html += `<section class="section"><div class="section-title">Architecture Decisions (ADR)</div>`;
+      feature.decisions.forEach(d => {
+        html += `
+          <div class="decision-card">
+            <div class="card-title">📐 ${escapeHtml(d.title || 'Decision')}</div>
+            ${d.context ? `<div class="card-row"><strong>Context:</strong> ${escapeHtml(d.context)}</div>` : ''}
+            ${(d.options && d.options.length) ? `<div class="card-row"><strong>Options:</strong><ul>${d.options.map(o=>`<li>${escapeHtml(o)}</li>`).join('')}</ul></div>` : ''}
+            ${d.chosen ? `<div class="card-row"><strong>Chosen:</strong> ${escapeHtml(d.chosen)}</div>` : ''}
+            ${d.rationale ? `<div class="card-row"><strong>Rationale:</strong> ${escapeHtml(d.rationale)}</div>` : ''}
+            ${d.consequences ? `<div class="card-row"><strong>Consequences:</strong> ${escapeHtml(d.consequences)}</div>` : ''}
+          </div>
+        `;
+      });
+      html += `</section>`;
+    }
+
+    if (feature.problems && feature.problems.length) {
+      html += `<section class="section"><div class="section-title">Problems & Solutions</div>`;
+      feature.problems.forEach(p => {
+        html += `
+          <div class="problem-card">
+            <div class="card-title">🐛 ${escapeHtml(p.description || 'Problem')}</div>
+            ${p.cause ? `<div class="card-row"><strong>Root cause:</strong> ${escapeHtml(p.cause)}</div>` : ''}
+            ${p.solution ? `<div class="card-row"><strong>Solution:</strong> ${escapeHtml(p.solution)}</div>` : ''}
+            ${p.prevention ? `<div class="card-row"><strong>Prevention:</strong> ${escapeHtml(p.prevention)}</div>` : ''}
+          </div>
+        `;
+      });
+      html += `</section>`;
+    }
+
+    if (feature.learnings && feature.learnings.length) {
+      html += `<section class="section"><div class="section-title">Learnings</div><div class="prose"><ul>${feature.learnings.map(l=>`<li>${escapeHtml(l)}</li>`).join('')}</ul></div></section>`;
+    }
+
+    // Day-level sections (changelog, next steps, claude hints) on the first feature of the day
+    const isFirstFeatureOfDay = (entry.features || [])[0] && (entry.features[0].id === feature.id);
+    if (isFirstFeatureOfDay) {
+      const cl = entry.changelog || {};
+      const hasChangelog = ['added','changed','fixed','removed'].some(k => (cl[k]||[]).length);
+      if (hasChangelog) {
+        html += `<section class="section"><div class="section-title">Changes Summary</div><div class="changelog-grid">`;
+        ['added','changed','fixed','removed'].forEach(k => {
+          if ((cl[k]||[]).length) {
+            html += `<div class="changelog-card ${k}"><h4>${k}</h4><ul>${cl[k].map(i=>`<li>${escapeHtml(i)}</li>`).join('')}</ul></div>`;
+          }
+        });
+        html += `</div></section>`;
+      }
+      if (entry.nextSteps && entry.nextSteps.length) {
+        html += `<section class="section"><div class="section-title">Next Steps</div><ul class="next-steps">${entry.nextSteps.map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ul></section>`;
+      }
+      if (entry.references && entry.references.length) {
+        html += `<section class="section"><div class="section-title">References</div><div class="prose"><ul>${entry.references.map(r=>`<li><a href="${escapeAttr(r.url)}" target="_blank" rel="noopener">${escapeHtml(r.title)}</a></li>`).join('')}</ul></div></section>`;
+      }
+      if (entry.claudeHints || (entry.reusablePatterns && entry.reusablePatterns.length)) {
+        html += `<div class="claude-hints"><h3>🤖 For Future Claude Code Sessions</h3>`;
+        if (entry.claudeHints) html += `<p>${escapeHtml(entry.claudeHints)}</p>`;
+        if (entry.reusablePatterns && entry.reusablePatterns.length) {
+          html += `<p style="margin-top:10px;"><strong>Reusable patterns:</strong></p><ul style="margin-top:6px;padding-left:20px;">${entry.reusablePatterns.map(p=>`<li><code>${escapeHtml(p.name)}</code> — ${escapeHtml(p.description)} (<code>${escapeHtml(p.file||'')}</code>)</li>`).join('')}</ul>`;
+        }
+        html += `</div>`;
+      }
+    }
+
+    content.innerHTML = html;
+
+    // Apply syntax highlighting
+    content.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
+    // Copy buttons
+    content.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.onclick = () => {
+        const idx = parseInt(btn.dataset.codeIdx);
+        const code = feature.codeSnippets[idx].code;
+        navigator.clipboard.writeText(code).then(() => {
+          btn.textContent = 'Copied!';
+          setTimeout(() => btn.textContent = 'Copy', 1500);
+        });
+      };
+    });
+  }
+
+  function escapeHtml(s) {
+    if (s == null) return '';
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
+  }
+  function escapeAttr(s) { return escapeHtml(s); }
+
+  // Search
+  document.getElementById('search-input').addEventListener('input', (e) => {
+    renderSidebar(e.target.value);
+  });
+
+  // Initial render
+  renderSidebar();
+
+  // Auto-select the most recent feature
+  if (data.entries.length > 0 && data.entries[0].features && data.entries[0].features.length > 0) {
+    selectFeature(data.entries[0], data.entries[0].features[0]);
+  }
+})();
+</script>
+</body>
+</html>

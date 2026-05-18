@@ -1,0 +1,3353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>공급기업 관리 | (주)비피케이</title>
+<meta name="description" content="식품 포장기계 도입 신청 관리·견적 발급 시스템 — BPK Smart 2026">
+<!-- Open Graph / Facebook / KakaoTalk -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BPK Smart 2026">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://bpksmart26.github.io/bpksmart2026/%EA%B3%B5%EA%B8%89%EA%B8%B0%EC%97%85_%EA%B4%80%EB%A6%AC.html">
+<meta property="og:title" content="BPK Smart 2026 — 공급사 관리">
+<meta property="og:description" content="식품 포장기계 도입 신청 관리·견적 발급 시스템">
+<meta property="og:image" content="https://bpksmart26.github.io/bpksmart2026/assets/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BPK Smart 2026 — 식품 포장기계 견적 매칭 시스템">
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BPK Smart 2026 — 공급사 관리">
+<meta name="twitter:description" content="식품 포장기계 도입 신청 관리·견적 발급 시스템">
+<meta name="twitter:image" content="https://bpksmart26.github.io/bpksmart2026/assets/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="config.js"></script>
+<script src="eq_default.js"></script>
+<script src="common.js"></script>
+<script src="api.js"></script>
+<!-- jsPDF 직접 그리기용 폰트 로더 + PDF 생성기 (Source Han Sans Korean 임베딩) -->
+<script src="assets/pdf-font-loader.js"></script>
+<script src="assets/pdf-quote-generator.js"></script>
+<style>
+:root{
+  --primary:#1d4ed8;--primary-h:#1e40af;--primary-l:#dbeafe;--primary-50:#eff6ff;
+  --accent:#059669;--accent-l:#d1fae5;--accent-50:#ecfdf5;
+  --orange:#ea580c;--orange-l:#fff7ed;
+  --purple:#7c3aed;--purple-l:#f5f3ff;
+  --danger:#dc2626;--danger-l:#fef2f2;
+  --warn:#d97706;--warn-l:#fffbeb;
+  --g50:#f8fafc;--g100:#f1f5f9;--g200:#e2e8f0;--g300:#cbd5e1;--g400:#6b7d96;/* P4-4: 대비 향상 (이전 #94a3b8 → 4:1) */
+  --g500:#64748b;--g600:#475569;--g700:#334155;--g800:#1e293b;--g900:#0f172a;
+  --sh:0 2px 12px rgba(0,0,0,.08);--sh-md:0 4px 24px rgba(0,0,0,.12);--sh-lg:0 8px 40px rgba(0,0,0,.18);
+  --r:14px;--r-sm:8px;--sidebar:230px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:'Pretendard',sans-serif;background:var(--g100);color:var(--g800);min-height:100vh}
+
+/* ─── LOGIN ─── */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 100%);padding:20px}
+.login-card{background:#fff;border-radius:20px;padding:52px 48px;width:100%;max-width:440px;box-shadow:0 24px 64px rgba(0,0,0,.25)}
+.login-logo-wrap{text-align:center;margin-bottom:32px}
+.login-logo{width:60px;height:60px;background:var(--primary);border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;color:#fff;margin:0 auto 12px}
+.login-company{font-size:18px;font-weight:800;color:var(--g900)}
+.login-sub{font-size:13px;color:var(--g400);margin-top:2px}
+.login-title{font-size:22px;font-weight:800;color:var(--g800);text-align:center;margin-bottom:28px}
+.login-fg{margin-bottom:18px}
+.login-fg label{display:block;font-size:14px;font-weight:600;color:var(--g700);margin-bottom:7px}
+.login-inp{width:100%;padding:13px 16px;border:2px solid var(--g200);border-radius:var(--r-sm);font-family:'Pretendard',sans-serif;font-size:15px;color:var(--g800);outline:none;transition:border-color .2s,box-shadow .2s;height:50px}
+.login-inp:focus{border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-50)}
+.login-err{background:var(--danger-l);border:1px solid #fca5a5;color:var(--danger);font-size:14px;font-weight:600;padding:12px 16px;border-radius:var(--r-sm);margin-bottom:18px;text-align:center}
+.login-btn{width:100%;height:52px;background:var(--primary);color:#fff;border:none;border-radius:var(--r-sm);font-family:'Pretendard',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(29,78,216,.3)}
+.login-btn:hover{background:var(--primary-h);transform:translateY(-1px);box-shadow:0 6px 20px rgba(29,78,216,.4)}
+.login-note{text-align:center;font-size:12px;color:var(--g400);margin-top:20px}
+.login-cred{background:var(--g50);border:1px solid var(--g200);border-radius:8px;padding:12px 16px;margin-top:16px;font-size:13px;color:var(--g500);text-align:center}
+.login-cred strong{color:var(--primary)}
+
+/* ─── MAIN LAYOUT (라이트 사이드바) ─── */
+#view-main{display:none;min-height:100vh}
+#view-main.active{display:flex}
+.sidebar{width:var(--sidebar);background:#f7f9fc;border-right:1px solid var(--g200);min-height:100vh;position:fixed;top:0;left:0;display:flex;flex-direction:column;z-index:100;overflow-y:auto}
+.sb-logo{padding:22px 18px 20px;border-bottom:1px solid var(--g200);display:flex;align-items:center;gap:11px}
+.sb-logo-icon{width:42px;height:42px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:transparent;border-radius:0;box-shadow:none;color:inherit}
+.sb-logo-icon svg{width:100%;height:100%;display:block}
+.sb-logo-name{font-size:14px;font-weight:800;color:var(--g900);letter-spacing:-.3px;line-height:1.2}
+.sb-logo-sub{font-size:10px;color:var(--g500);margin-top:3px;font-weight:600;letter-spacing:.6px}
+.sb-sec{padding:18px 18px 8px;font-size:10px;font-weight:700;color:var(--g400);letter-spacing:1.2px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 14px;margin:1px 10px;border-radius:8px;font-size:13.5px;font-weight:500;color:var(--g600);cursor:pointer;transition:all .12s;user-select:none}
+.nav-item:hover{background:rgba(15,23,42,.05);color:var(--g900)}
+.nav-item.active{background:#fff;color:var(--primary);font-weight:600;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.nav-icon{flex-shrink:0;color:currentColor;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px}
+.nav-badge{margin-left:auto;padding:2px 7px;border-radius:10px;font-size:10.5px;font-weight:700;min-width:20px;text-align:center;line-height:1.4}
+.nb-red{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
+.nb-orange{background:var(--orange);color:#fff}
+.nb-green{background:var(--accent);color:#fff}
+.sb-footer{margin-top:auto;padding:14px 18px 12px;border-top:1px solid var(--g200);font-size:11px;color:var(--g400);line-height:1.6}
+.logout-btn{display:flex;align-items:center;gap:9px;padding:9px 14px;margin:6px 10px 8px;border-radius:8px;font-size:13px;font-weight:500;color:var(--g500);cursor:pointer;background:none;border:none;font-family:'Pretendard',sans-serif;transition:all .12s;width:calc(100% - 20px)}
+.logout-btn:hover{background:var(--danger-l);color:var(--danger)}
+
+/* ─── MAIN WRAP ─── */
+.main-wrap{margin-left:var(--sidebar);flex:1;min-width:0;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+.topbar{background:#fff;border-bottom:1.5px solid var(--g200);padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:var(--sh)}
+.topbar-title{font-size:18px;font-weight:800;color:var(--g900)}
+.topbar-right{display:flex;align-items:center;gap:14px}
+.topbar-date{font-size:12px;color:var(--g400);font-family:'JetBrains Mono',monospace}
+.topbar-user{display:flex;align-items:center;gap:8px;background:var(--g100);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--g700)}
+
+/* ─── CONTENT ─── */
+.content{padding:28px;display:none;flex:1;min-width:0;max-width:100%;box-sizing:border-box}
+.content.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse-badge{0%,100%{transform:scale(1)}50%{transform:scale(1.25);box-shadow:0 0 0 6px rgba(220,38,38,.25)}}
+.refresh-btn{width:36px;height:36px;border:1.5px solid var(--g200);background:#fff;border-radius:8px;cursor:pointer;color:var(--g600);transition:all .15s;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.refresh-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-50)}
+.refresh-btn:active{transform:scale(.95)}
+
+/* ─── SVG 아이콘 시스템 (단색, currentColor 상속) ─── */
+.ic{width:18px;height:18px;flex-shrink:0;display:inline-block;vertical-align:-3px;stroke-linecap:round;stroke-linejoin:round}
+.ic-sm{width:14px;height:14px;vertical-align:-2px}
+.ic-md{width:20px;height:20px;vertical-align:-4px}
+.ic-lg{width:24px;height:24px;vertical-align:-5px}
+.ic-xl{width:28px;height:28px;vertical-align:-6px}
+.content.active{animation:fadeUp .25s ease}
+
+/* ─── STAT CARDS (대시보드 등 다른 섹션에서 사용) ─── */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:#fff;border:1px solid var(--g200);border-radius:var(--r);padding:22px;box-shadow:var(--sh)}
+.stat-icon{float:right;color:var(--g300);margin-top:-2px;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;background:var(--g50);border-radius:10px}
+.stat-icon svg{width:20px;height:20px}
+.stat-label{font-size:12px;color:var(--g500);font-weight:600;margin-bottom:8px;clear:none}
+.stat-value{font-size:30px;font-weight:800;color:var(--g900);font-family:'JetBrains Mono',monospace;clear:both}
+.stat-sub{font-size:12px;color:var(--g400);margin-top:4px}
+
+/* ─── METRIC BAR (신청업체 관리: 독립 박스 3개 + 클릭 필터) ─── */
+.metric-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px;box-sizing:border-box;max-width:100%;min-width:0}
+.metric{position:relative;display:flex;align-items:center;gap:18px;padding:20px 24px;cursor:pointer;background:#fff;border:1px solid var(--g200);border-radius:var(--r);box-shadow:var(--sh);transition:background .15s, transform .15s, box-shadow .15s, border-color .15s;min-width:0;box-sizing:border-box;min-height:104px;overflow:hidden}
+.metric:hover{background:var(--g50);transform:translateY(-2px);box-shadow:0 6px 20px rgba(15,23,42,.08);border-color:var(--g300)}
+.metric:active{transform:translateY(0)}
+.metric.active{background:#f5f8ff;border-color:var(--primary-l)}
+.metric.active::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--primary)}
+.metric-ic{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:var(--g50);color:var(--g500);border-radius:11px;flex-shrink:0}
+.metric-ic svg{width:22px;height:22px}
+/* 3줄 수직 스택 — 라벨 → 큰 숫자 → 보조설명. 모든 메트릭의 행 위치가 정확히 일치 */
+.metric-text{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0;flex:1}
+.metric-label{font-size:12px;color:var(--g500);font-weight:600;line-height:1.1;white-space:nowrap;letter-spacing:.1px}
+.metric-value{font-size:28px;font-weight:800;color:var(--g900);font-family:'JetBrains Mono',monospace;line-height:1;letter-spacing:-.5px}
+.metric-sub{font-size:11px;color:var(--g400);font-weight:600;line-height:1.1;white-space:nowrap;letter-spacing:.1px}
+
+/* ─── 대시보드 차트 (공정/물품) — 통일 row 디자인 ─── */
+.chart-row{display:flex;align-items:center;gap:12px;padding:9px 0}
+.chart-row + .chart-row{border-top:1px solid var(--g50)}
+.chart-ic{width:32px;height:32px;border-radius:9px;background:var(--g50);color:var(--g500);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:13px}
+.chart-ic svg{width:16px;height:16px}
+.chart-ic.zero{background:var(--g50);color:var(--g300)}
+.chart-ic.gold{background:var(--primary);color:#fff}
+.chart-ic.silver{background:var(--primary-l);color:var(--primary)}
+.chart-ic.bronze{background:var(--primary-50);color:var(--primary)}
+.chart-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.chart-name-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.chart-name{font-size:13px;font-weight:600;color:var(--g700);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chart-name.zero{color:var(--g400)}
+.chart-count{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:800;color:var(--primary);flex-shrink:0;letter-spacing:-.3px}
+.chart-count.zero{color:var(--g300)}
+.chart-count small{font-family:'Pretendard',sans-serif;font-size:10.5px;font-weight:600;color:var(--g400);margin-left:3px;letter-spacing:.1px}
+.chart-bar{height:6px;background:var(--g100);border-radius:3px;overflow:hidden}
+.chart-bar-fill{height:100%;background:var(--primary);border-radius:3px;transition:width .4s ease}
+.chart-bar-fill.gold{background:var(--primary)}
+.chart-bar-fill.silver{background:#60a5fa}
+.chart-bar-fill.bronze{background:#93c5fd}
+.chart-bar-fill.dim{background:#cbd5e1}
+.chart-bar-fill.zero{background:var(--g200);width:0 !important}
+/* 차트 컨테이너 — 카드 헤더에 요약 표시용 */
+.chart-summary{font-size:12px;color:var(--g500);font-weight:600}
+.chart-summary b{color:var(--primary);font-family:'JetBrains Mono',monospace;font-weight:800;font-size:13px;margin-right:2px}
+
+/* ─── ALERT CARD (풀폭, 회사 칩 가로 wrap) ─── */
+.alert-card{background:#fff;border:1px solid var(--g200);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:24px;padding:14px 20px;box-sizing:border-box;max-width:100%;min-width:0;overflow:hidden}
+.alert-hdr{display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--g100);margin-bottom:12px}
+.alert-hdr-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:var(--orange-l);color:var(--orange);border-radius:7px;flex-shrink:0}
+.alert-hdr-ic svg{width:15px;height:15px}
+.alert-title{font-size:13px;font-weight:700;color:var(--g800);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alert-counts{display:inline-flex;align-items:center;gap:8px;flex-shrink:0}
+.alert-counts .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:7px;background:var(--g50);border:1px solid var(--g100);line-height:1}
+.alert-counts .pill .n{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:800;letter-spacing:-.3px}
+.alert-counts .pill .l{font-family:'Pretendard',sans-serif;font-size:11px;font-weight:700;letter-spacing:.2px;color:var(--g600)}
+.alert-counts .pill.dup .n{color:var(--accent)}
+.alert-counts .pill.chg .n{color:var(--orange)}
+/* 회사 칩 가로 wrap — 200개 회사도 자연스럽게 다행 wrap + 스크롤 */
+.alert-list{display:flex;flex-wrap:wrap;gap:10px;max-height:160px;overflow-y:auto;padding-right:4px}
+.alert-list::-webkit-scrollbar{width:6px}
+.alert-list::-webkit-scrollbar-thumb{background:var(--g200);border-radius:3px}
+.alert-list::-webkit-scrollbar-thumb:hover{background:var(--g300)}
+/* 알림 칩 — 좌측 카테고리 컬러 dot + 회사명 + vertical divider + 카운트(숫자만 컬러) */
+.alert-chip{display:inline-flex;align-items:center;gap:9px;padding:7px 12px 7px 11px;border-radius:9px;background:#fff;border:1px solid var(--g200);font-size:12px;line-height:1.4;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.alert-chip .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 2px #fff}
+.alert-chip.dup .dot{background:var(--accent)}
+.alert-chip.chg .dot{background:var(--orange)}
+.alert-chip.both .dot{background:#a855f7}
+.alert-chip .ic-c{width:13px;height:13px;color:var(--g500);flex-shrink:0}
+.alert-chip .nm{font-weight:700;color:var(--g900);letter-spacing:-.1px}
+.alert-chip .sep{width:1px;height:13px;background:var(--g200);flex-shrink:0}
+.alert-chip .tg{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--g500);letter-spacing:.2px}
+.alert-chip .tg .n{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:13px;letter-spacing:-.3px}
+.alert-chip .tg.dup .n{color:var(--accent)}
+.alert-chip .tg.chg .n{color:var(--orange)}
+.alert-empty{font-size:12px;color:var(--g400);padding:14px 0;text-align:center;width:100%}
+
+/* ─── 신청업체 목록 — 한 줄 강제 + 컬럼 너비 드래그 조절 ─── */
+/* width:100% + table-layout:fixed → col widths 는 비율 가이드로 사용되어
+   화면 폭을 절대 넘지 않음. 한 컬럼 늘리면 다른 컬럼이 비율로 줄어듦. */
+#sec-applications table{table-layout:fixed;width:100%}
+#sec-applications thead th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;user-select:none}
+#sec-applications tbody tr:not(.grp-hdr-row) td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sec-applications tbody tr:not(.grp-hdr-row) td .badge{display:inline-flex;vertical-align:middle}
+/* 컬럼 리사이저 핸들 — 헤더 우측 가장자리 6px 영역 드래그 */
+#sec-applications .col-resizer{position:absolute;right:0;top:0;bottom:0;width:6px;cursor:col-resize;z-index:3;background:transparent;transition:background .15s}
+#sec-applications .col-resizer::after{content:'';position:absolute;right:2px;top:25%;bottom:25%;width:2px;background:transparent;border-radius:1px;transition:background .15s}
+#sec-applications .col-resizer:hover::after,
+#sec-applications .col-resizer.dragging::after{background:var(--primary)}
+#sec-applications .col-resizer.dragging{background:rgba(29,78,216,.06)}
+body.col-resizing{cursor:col-resize !important;user-select:none}
+
+/* ─── CARD ─── */
+.card{background:#fff;border:1px solid var(--g200);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:20px;box-sizing:border-box;max-width:100%;min-width:0}
+.card-hdr{padding:18px 22px;border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card-hdr-title{font-size:16px;font-weight:700;color:var(--g900)}
+.card-hdr-desc{font-size:12px;color:var(--g400);margin-top:2px}
+
+/* ─── TOOLBAR ─── */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 22px;background:var(--g50);border-bottom:1px solid var(--g100)}
+.search-inp{padding:9px 14px;border:1.5px solid var(--g200);border-radius:var(--r-sm);font-family:'Pretendard',sans-serif;font-size:14px;outline:none;width:240px;transition:border-color .2s;height:42px}
+.search-inp:focus{border-color:var(--primary)}
+.filter-sel{padding:9px 12px;border:1.5px solid var(--g200);border-radius:var(--r-sm);font-family:'Pretendard',sans-serif;font-size:14px;outline:none;color:var(--g700);background:#fff;cursor:pointer;height:42px}
+
+/* ─── TABLE ─── */
+table{width:100%;border-collapse:collapse}
+th{padding:11px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:.6px;background:var(--g50);border-bottom:1px solid var(--g100);white-space:nowrap}
+td{padding:13px 16px;font-size:14px;color:var(--g700);border-bottom:1px solid var(--g100);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--g50)}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+.fw{font-weight:700;color:var(--g900)}
+.price-text{font-family:'JetBrains Mono',monospace;color:var(--primary);font-weight:700}
+
+/* ─── BADGES ─── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+.b-new{background:var(--primary-l);color:var(--primary)}
+.b-review{background:var(--warn-l);color:var(--warn)}
+.b-mod{background:var(--orange-l);color:var(--orange)}
+.b-ok{background:var(--accent-l);color:var(--accent)}
+.b-rej{background:var(--danger-l);color:var(--danger)}
+.b-active{background:var(--accent-l);color:#065f46}
+.b-inactive{background:var(--g100);color:var(--g500)}
+.b-draft{background:var(--purple-l);color:var(--purple)}
+.b-sent{background:var(--warn-l);color:var(--warn)}
+.b-conf{background:var(--accent-l);color:var(--accent)}
+
+/* ─── BUTTONS ─── */
+.btn{padding:9px 18px;border-radius:var(--r-sm);font-family:'Pretendard',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;border:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 6px rgba(29,78,216,.25)}
+.btn-primary:hover{background:var(--primary-h)}
+.btn-outline{background:#fff;border:1.5px solid var(--g300);color:var(--g600)}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-50)}
+.btn-danger{background:var(--danger-l);border:1.5px solid #fca5a5;color:var(--danger)}
+.btn-danger:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn-success{background:var(--accent);color:#fff}
+.btn-success:hover{background:#047857}
+.btn-warn{background:var(--warn-l);border:1.5px solid #fde68a;color:var(--warn)}
+.btn-sm{padding:6px 12px;font-size:13px}
+.btn-xs{padding:4px 9px;font-size:12px;border-radius:6px}
+
+/* ─── MODAL ─── */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;align-items:center;justify-content:center;padding:20px}
+.modal-ov.open{display:flex}
+.modal{background:#fff;border-radius:var(--r);width:100%;max-width:620px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.22);animation:mIn .25s cubic-bezier(.34,1.56,.64,1)}
+@keyframes mIn{from{transform:scale(.92) translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.modal-hdr{padding:24px 28px 16px;border-bottom:1px solid var(--g100);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.modal-title{font-size:19px;font-weight:800;color:var(--g900)}
+.modal-sub{font-size:13px;color:var(--g400);margin-top:3px}
+.modal-close{width:34px;height:34px;border-radius:8px;border:none;background:var(--g100);color:var(--g500);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.modal-close:hover{background:var(--g200);color:var(--g800)}
+.modal-body{padding:24px 28px}
+.modal-footer{padding:16px 28px 24px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--g100)}
+
+/* ─── FORM ─── */
+.fg{margin-bottom:18px}
+.fg label{display:block;font-size:14px;font-weight:600;color:var(--g700);margin-bottom:7px}
+.fc{width:100%;padding:10px 14px;border:2px solid var(--g200);border-radius:var(--r-sm);font-family:'Pretendard',sans-serif;font-size:14px;color:var(--g800);outline:none;transition:border-color .2s;height:46px}
+.fc:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-50)}
+textarea.fc{height:auto;min-height:90px;resize:vertical;line-height:1.7}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* ─── PHOTO GRID ─── */
+.photo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.photo-th{aspect-ratio:1;border-radius:var(--r-sm);overflow:hidden;background:var(--g100);border:1.5px solid var(--g200);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;position:relative}
+.photo-th img{width:100%;height:100%;object-fit:cover}
+.photo-th:hover{border-color:var(--primary)}
+.photo-th.add-btn{border-style:dashed;color:var(--g400);font-size:26px;font-weight:300}
+.photo-th.add-btn:hover{background:var(--primary-50);color:var(--primary);border-color:var(--primary)}
+.photo-del{position:absolute;top:3px;right:3px;width:20px;height:20px;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:11px;cursor:pointer}
+.photo-th:hover .photo-del{display:flex}
+
+/* ─── UPLOAD ─── */
+.upload-zone{border:2px dashed var(--g300);border-radius:var(--r-sm);padding:20px;text-align:center;cursor:pointer;transition:all .2s;background:var(--g50);font-size:14px;color:var(--g500)}
+.upload-zone:hover{border-color:var(--primary);background:var(--primary-50)}
+.upload-zone.has-file{border-color:var(--accent);background:var(--accent-50);color:#065f46;font-weight:600}
+.upload-zone input{display:none}
+
+/* ─── DETAIL ─── */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.detail-item{background:var(--g50);border-radius:var(--r-sm);padding:12px 16px}
+.di-label{font-size:11px;color:var(--g400);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.di-value{font-size:14px;color:var(--g800);font-weight:600;line-height:1.5}
+.detail-full{grid-column:1/-1}
+.eq-pill{display:inline-flex;align-items:center;gap:6px;background:var(--primary-l);color:var(--primary);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;margin:3px}
+
+/* ─── TIMELINE ─── */
+.tl{padding:0;list-style:none}
+.tl-item{display:flex;gap:12px;padding-bottom:16px;position:relative}
+.tl-item::before{content:'';position:absolute;left:16px;top:34px;width:1px;height:calc(100% - 16px);background:var(--g200)}
+.tl-item:last-child::before{display:none}
+.tl-dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;border:2px solid var(--g200);background:#fff}
+.tl-body{flex:1}
+.tl-title{font-size:14px;font-weight:600;color:var(--g800)}
+.tl-date{font-size:11px;color:var(--g400);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.tl-desc{font-size:12px;color:var(--g500);margin-top:4px;line-height:1.5}
+
+/* ─── PROGRESS ─── */
+.prog-bar{height:7px;background:var(--g200);border-radius:4px;overflow:hidden;margin-top:5px}
+.prog-fill{height:100%;background:var(--primary);border-radius:4px;transition:width .4s ease}
+.prog-fill.green{background:var(--accent)}
+.prog-fill.orange{background:var(--orange)}
+
+/* ─── TABS ─── */
+.tab-bar{display:flex;border-bottom:2px solid var(--g200);padding:0 22px;background:#fff;overflow-x:auto}
+.tab-item{padding:13px 20px;font-size:14px;font-weight:600;color:var(--g500);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tab-item:hover{color:var(--primary)}
+.tab-item.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+/* ─── TOAST ─── */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--g900);color:#fff;padding:13px 22px;border-radius:var(--r-sm);font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .3s ease;z-index:999;white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ─── NOTICE ─── */
+.notice{padding:13px 18px;border-radius:var(--r-sm);font-size:14px;line-height:1.7;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px}
+.notice-info{background:var(--primary-l);color:#1e3a8a;border:1px solid #bfdbfe}
+.notice-warn{background:var(--warn-l);color:#78350f;border:1px solid #fde68a}
+
+/* ─── EMPTY ─── */
+.empty{text-align:center;padding:52px 20px;color:var(--g400)}
+.empty-icon{font-size:48px;margin-bottom:12px;display:block}
+.empty-txt{font-size:15px;font-weight:600;color:var(--g500)}
+
+/* ─── Q ITEMS ─── */
+.q-item{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.q-item .fc{height:40px;font-size:13px}
+
+/* ─── PDF ─── */
+#pdf-tpl{position:fixed;left:-9999px;top:0;width:794px;background:#fff;font-family:'Pretendard',sans-serif}
+.pdf-wrap{padding:48px 52px;font-size:13px;color:#111;line-height:1.5}
+.pdf-title-row{text-align:center;margin-bottom:32px}
+.pdf-title{font-size:28px;font-weight:800;letter-spacing:12px;border-bottom:3px solid #111;display:inline-block;padding-bottom:6px}
+.pdf-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:20px;border:1px solid #ccc}
+.pdf-info-left{padding:16px 20px;border-right:1px solid #ccc}
+.pdf-info-right{padding:16px 20px}
+.pdf-info-row{margin-bottom:6px;font-size:13px}
+.pdf-info-row .lbl{color:#555;font-weight:600;min-width:110px;display:inline-block}
+.pdf-bpk-box{background:#f8f9fa;border:1px solid #ddd;border-radius:6px;padding:14px 18px;font-size:12px;line-height:1.8;color:#444}
+.pdf-bpk-name{font-size:15px;font-weight:800;color:#1d4ed8;margin-bottom:6px}
+.pdf-total-box{background:#1d4ed8;color:#fff;border-radius:8px;padding:18px 22px;margin-bottom:20px}
+.pdf-total-korean{font-size:17px;font-weight:700;margin-bottom:6px}
+.pdf-total-num{font-size:22px;font-weight:800;font-family:'JetBrains Mono',monospace}
+.pdf-total-vat{font-size:12px;opacity:.8;margin-top:4px}
+.pdf-process-name{font-size:14px;font-weight:700;margin-bottom:16px;padding:10px 14px;background:#f1f5f9;border-radius:6px;border-left:4px solid #1d4ed8}
+.pdf-table{width:100%;border-collapse:collapse;margin-bottom:16px}
+.pdf-table th{background:#334155;color:#fff;padding:10px 12px;font-size:12px;font-weight:700;text-align:center;border:1px solid #334155}
+.pdf-table th:first-child{text-align:left}
+.pdf-table td{padding:9px 12px;border:1px solid #ddd;font-size:12px;vertical-align:middle}
+.pdf-table td:not(:first-child){text-align:center}
+.pdf-table td.price{text-align:right;font-family:'JetBrains Mono',monospace;font-weight:600;color:#1d4ed8}
+.pdf-table tr.total-row{background:#f1f5f9;font-weight:700}
+.pdf-table tr.install-row td{color:#555;font-style:italic}
+.pdf-note{font-size:12px;color:#555;border-top:1px solid #ddd;padding-top:12px;line-height:1.8}
+.pdf-footer{margin-top:16px;text-align:center;font-size:11px;color:#888;border-top:1px solid #ddd;padding-top:12px}
+
+/* ─── 섹션 라벨 ─── */
+.sec-label{font-size:12px;font-weight:700;color:var(--primary);letter-spacing:.8px;margin-bottom:10px;margin-top:20px;padding:8px 12px;background:var(--primary-l);border-radius:6px;display:inline-flex;align-items:center;gap:6px}
+/* ─── VIDEO ITEMS ─── */
+.video-item{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:10px 12px;background:var(--g50);border-radius:var(--r-sm);border:1.5px solid var(--g200)}
+.video-inp{flex:1;padding:9px 12px;border:1.5px solid var(--g200);border-radius:var(--r-sm);font-size:13px;outline:none;font-family:'Pretendard',sans-serif;height:40px;min-width:0}
+.video-inp:focus{border-color:var(--primary)}
+/* 매칭 설정 */
+.sc-field{display:flex;flex-direction:column;gap:6px}
+.sc-label{font-size:13px;font-weight:600;color:var(--g700)}
+.sc-hint{font-size:11px;font-weight:400;color:var(--g400);margin-left:4px}
+.sc-input-wrap{display:flex;align-items:center;gap:8px}
+.sc-inp{height:42px!important;font-family:'JetBrains Mono',monospace!important;font-size:16px!important;font-weight:700!important;color:var(--primary)!important;text-align:right;padding-right:12px!important}
+.sc-unit{font-size:13px;font-weight:600;color:var(--g500);white-space:nowrap;flex-shrink:0}
+@media(max-width:640px){#weight-grid{grid-template-columns:1fr!important}}
+.video-thumb{width:80px;height:56px;border-radius:6px;object-fit:cover;flex-shrink:0;background:var(--g200)}
+/* ─── PDF EQUIP ─── */
+#pdf-equip-tpl{position:fixed;left:-9999px;top:0;width:794px;background:#fff;font-family:'Pretendard',sans-serif}
+.pdf-equip-wrap{padding:40px 48px}
+.pdf-equip-title{font-size:22px;font-weight:800;color:#1d4ed8;text-align:center;margin-bottom:6px}
+.pdf-equip-sub{font-size:13px;color:#64748b;text-align:center;margin-bottom:28px}
+.pdf-equip-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pdf-eq-card{border:1.5px solid #e2e8f0;border-radius:10px;overflow:hidden;break-inside:avoid}
+.pdf-eq-img{width:100%;height:150px;object-fit:cover;background:#f1f5f9}
+.pdf-eq-noimg{width:100%;height:150px;background:linear-gradient(135deg,#f1f5f9,#e2e8f0);display:flex;align-items:center;justify-content:center;font-size:32px;color:#94a3b8}
+.pdf-eq-body{padding:14px 16px}
+.pdf-eq-name{font-size:13px;font-weight:700;color:#1e293b;margin-bottom:4px;line-height:1.4}
+.pdf-eq-model{font-family:'JetBrains Mono',monospace;font-size:11px;color:#64748b;margin-bottom:6px}
+.pdf-eq-price{font-size:13px;font-weight:700;color:#1d4ed8}
+.pdf-equip-footer{margin-top:28px;text-align:center;font-size:11px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:12px}
+/* ─── 햄버거 메뉴 (모바일 전용, P4-1) ─── */
+.hamburger{display:none;width:40px;height:40px;border:none;background:transparent;cursor:pointer;padding:0;align-items:center;justify-content:center;color:var(--g700);font-size:22px;border-radius:8px;transition:background .15s}
+.hamburger:hover{background:var(--g100)}
+.sb-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;animation:fadeIn .2s}
+.sb-backdrop.open{display:block}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  .sidebar.open{transform:translateX(0)}
+  .main-wrap{margin-left:0}
+  .stat-row{grid-template-columns:1fr 1fr}
+  .hamburger{display:inline-flex}
+}
+@media(max-width:640px){
+  .stat-row{grid-template-columns:1fr}
+  .frow2{grid-template-columns:1fr}
+  .modal{max-width:100%;border-radius:12px 12px 0 0;max-height:95vh;position:fixed;bottom:0;top:auto;margin:0}
+  .modal-ov{align-items:flex-end;padding:0}
+  .card-hdr{flex-direction:column;align-items:flex-start}
+  .topbar{padding:0 16px}
+  .content{padding:16px}
+  table{font-size:12px}
+  .btn-sm{font-size:11px;padding:5px 8px}
+  .q-item{flex-wrap:wrap;gap:6px}
+  .q-item input{min-width:80px}
+  .tab-bar{overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+  .tab-bar::-webkit-scrollbar{display:none}
+  .photo-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ SVG 아이콘 세트 (모노크롬, currentColor 상속) ═══ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16.5 9.4l-9-5.19"/><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+    <symbol id="i-document" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-factory" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20a2 2 0 002 2h16a2 2 0 002-2V8l-7 5V8l-7 5V4a2 2 0 00-2-2H4a2 2 0 00-2 2z"/><path d="M17 18h.01M12 18h.01M7 18h.01"/></symbol>
+    <symbol id="i-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 100 4h4a2 2 0 110 4H8M12 6v2m0 8v2"/></symbol>
+    <symbol id="i-trending-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></symbol>
+  </defs>
+</svg>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="view-login">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo-wrap">
+        <div class="login-logo">BPK</div>
+        <div class="login-company">(주)비피케이</div>
+        <div class="login-sub">공급기업 관리 시스템</div>
+      </div>
+      <div class="login-title">관리자 로그인</div>
+      <form onsubmit="doLogin(event)">
+        <div class="login-fg"><label>아이디</label><input class="login-inp" id="inp-id" placeholder="관리자 아이디 입력" autocomplete="username"/></div>
+        <div class="login-fg"><label>비밀번호</label><input class="login-inp" type="password" id="inp-pw" placeholder="비밀번호 입력" autocomplete="current-password"/></div>
+        <div id="login-err" class="login-err" style="display:none">아이디 또는 비밀번호를 확인해 주세요.</div>
+        <button type="submit" class="login-btn">로그인 →</button>
+      </form>
+      <div class="login-note">관리자 전용 시스템 · 무단 접근 금지</div>
+      <div class="login-cred" id="login-demo-hint"></div>
+      <div id="api-status-login" style="margin-top:12px;text-align:center"></div>
+      <script>
+        // API 미설정 시에만 데모 계정 힌트 표시 (보안)
+        if(typeof API_ENABLED!=='undefined'&&!API_ENABLED){
+          document.getElementById('login-demo-hint').innerHTML='데모 계정: <strong>bpkadmin</strong> / <strong>BPK2026!</strong>';
+        }
+      </script>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<div id="view-main">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">
+        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-label="BPK Logo">
+          <defs>
+            <linearGradient id="bpk-hex-grad" x1="15%" y1="5%" x2="85%" y2="95%">
+              <stop offset="0%" stop-color="#f97316"/>
+              <stop offset="55%" stop-color="#fb923c"/>
+              <stop offset="100%" stop-color="#fbbf24"/>
+            </linearGradient>
+          </defs>
+          <polygon points="40,5 70.5,22.5 70.5,57.5 40,75 9.5,57.5 9.5,22.5" fill="none" stroke="url(#bpk-hex-grad)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon points="40,23 55,31 40,39 25,31" fill="#e5e7eb"/>
+          <polygon points="25,31 40,39 40,57 25,49" fill="#9ca3af"/>
+          <polygon points="55,31 55,49 40,57 40,39" fill="#d1d5db"/>
+        </svg>
+      </div>
+      <div>
+        <div class="sb-logo-name">Best Pack Korea</div>
+        <div class="sb-logo-sub">BPK INC.</div>
+      </div>
+    </div>
+    <div class="sb-sec">신청 관리</div>
+    <div class="nav-item active" onclick="showSec('applications')"><span class="nav-icon"><svg class="ic"><use href="#i-list"/></svg></span> 신청 업체 관리<span class="nav-badge nb-red" id="badge-new">0</span></div>
+    <div class="sb-sec">물품 관리</div>
+    <div class="nav-item" onclick="showSec('products')"><span class="nav-icon"><svg class="ic"><use href="#i-package"/></svg></span> 공급 물품 목록</div>
+    <div class="nav-item" onclick="showSec('quotes')"><span class="nav-icon"><svg class="ic"><use href="#i-document"/></svg></span> 견적서 관리</div>
+    <div class="sb-sec">통계</div>
+    <div class="nav-item" onclick="showSec('dashboard')"><span class="nav-icon"><svg class="ic"><use href="#i-chart"/></svg></span> 현황 대시보드</div>
+    <div class="sb-sec">시스템</div>
+    <div class="nav-item" onclick="showSec('scoring')"><span class="nav-icon"><svg class="ic"><use href="#i-settings"/></svg></span> 매칭 설정</div>
+    <div class="nav-item" onclick="syncNotionNow()" id="nav-notion-sync" title="노션 DB와 즉시 동기화"><span class="nav-icon"><svg class="ic"><use href="#i-refresh"/></svg></span> 노션 동기화</div>
+    <div class="sb-footer">2026 스마트제조 지원사업<br>(주)비피케이 관리자</div>
+    <button class="logout-btn" onclick="doLogout()"><svg class="ic"><use href="#i-logout"/></svg> 로그아웃</button>
+  </aside>
+
+  <!-- 모바일 사이드바 백드롭 (P4-1) -->
+  <div class="sb-backdrop" id="sb-backdrop" onclick="toggleSidebar(false)"></div>
+
+  <div class="main-wrap">
+    <div class="topbar">
+      <button class="hamburger" onclick="toggleSidebar()" aria-label="메뉴 열기">☰</button>
+      <div class="topbar-title" id="topbar-title">신청 업체 관리</div>
+      <div class="topbar-right">
+        <div id="api-status-top"></div>
+        <button class="refresh-btn" onclick="manualRefresh()" title="데이터 새로고침"><svg class="ic"><use href="#i-refresh"/></svg></button>
+        <div class="topbar-date" id="topbar-date"></div>
+        <div class="topbar-user"><svg class="ic-sm" style="margin-right:5px"><use href="#i-tool"/></svg>관리자</div>
+      </div>
+    </div>
+
+    <!-- SEC: 신청 업체 관리 -->
+    <div class="content active" id="sec-applications">
+      <!-- 메트릭바: 가로형 통계 + 클릭 필터 (3개) -->
+      <div class="metric-bar">
+        <div class="metric active" data-stfilter="" onclick="setStatFilter('')" title="전체 신청 보기">
+          <div class="metric-ic"><svg><use href="#i-inbox"/></svg></div>
+          <div class="metric-text">
+            <div class="metric-label">전체 신청</div>
+            <div class="metric-value" id="st-total">0</div>
+            <div class="metric-sub">누적 접수</div>
+          </div>
+        </div>
+        <div class="metric" data-stfilter="신청접수" onclick="setStatFilter('신청접수')" title="신규(미확인)만 보기">
+          <div class="metric-ic" style="background:var(--primary-50);color:var(--primary)"><svg><use href="#i-mail"/></svg></div>
+          <div class="metric-text">
+            <div class="metric-label">신규 (미확인)</div>
+            <div class="metric-value" style="color:var(--primary)" id="st-new">0</div>
+            <div class="metric-sub">확인 필요</div>
+          </div>
+        </div>
+        <div class="metric" data-stfilter="확정" onclick="setStatFilter('확정')" title="확정 완료만 보기">
+          <div class="metric-ic" style="background:var(--accent-50);color:var(--accent)"><svg><use href="#i-check"/></svg></div>
+          <div class="metric-text">
+            <div class="metric-label">확정 완료</div>
+            <div class="metric-value" style="color:var(--accent)" id="st-ok">0</div>
+            <div class="metric-sub">견적 확정</div>
+          </div>
+        </div>
+      </div>
+      <!-- 알림 카드: 풀폭, 회사 칩 가로 wrap -->
+      <div class="alert-card" id="st-alert">
+        <div class="alert-hdr">
+          <span class="alert-hdr-ic"><svg><use href="#i-clock"/></svg></span>
+          <span class="alert-title">중복 / 변경 알림</span>
+          <span class="alert-counts">
+            <span class="pill dup"><span class="n" id="st-dup">0</span><span class="l">중복</span></span>
+            <span class="pill chg"><span class="n" id="st-chg">0</span><span class="l">변경</span></span>
+          </span>
+        </div>
+        <div class="alert-list" id="st-alert-list"><div class="alert-empty">알림 없음</div></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">
+          <div><div class="card-hdr-title">신청 업체 목록</div><div class="card-hdr-desc">장비 도입을 신청한 업체 목록입니다. 행을 클릭하면 상세 내용을 확인합니다.</div></div>
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()"><svg class="ic-sm"><use href="#i-download"/></svg> 엑셀 다운로드</button>
+        </div>
+        <div class="toolbar">
+          <input class="search-inp" placeholder="업체명, 담당자 검색..." oninput="filterApps(this.value)" id="app-search"/>
+          <select class="filter-sel" onchange="filterAppStatus(this.value)" id="app-status-filter">
+            <option value="">전체 상태</option>
+            <option value="신청접수">신청접수</option>
+            <option value="검토중">검토 중</option>
+            <option value="수정중">수정 중</option>
+            <option value="확정">확정</option>
+            <option value="반려">반려</option>
+          </select>
+          <select class="filter-sel" onchange="filterAppProcess(this.value)">
+            <option value="">전체 공정</option>
+            <option value="계량">계량</option>
+            <option value="포장">포장</option>
+            <option value="충진">충진</option>
+            <option value="이송">이송</option>
+            <option value="검사">검사</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+          <table id="app-table">
+            <colgroup>
+              <col data-key="recv"   style="width:170px">
+              <col data-key="mgr"    style="width:90px">
+              <col data-key="phone"  style="width:140px">
+              <col data-key="prod"   style="width:155px">
+              <col data-key="proc"   style="width:160px">
+              <col data-key="eq"     style="width:240px">
+              <col data-key="stat"   style="width:115px">
+              <col data-key="date"   style="width:150px">
+              <col data-key="act"    style="width:180px">
+            </colgroup>
+            <thead><tr><th>접수번호</th><th>담당자</th><th>연락처</th><th>제품</th><th>희망 공정</th><th>선택 장비</th><th>상태</th><th>접수일</th><th>관리</th></tr></thead>
+            <tbody id="app-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEC: 공급 물품 목록 -->
+    <div class="content" id="sec-products">
+      <div class="card">
+        <div class="card-hdr">
+          <div><div class="card-hdr-title">공급 물품 목록</div><div class="card-hdr-desc">등록된 장비의 사양, 사진, 가격을 관리합니다. 수정 내용은 신청 화면에 즉시 반영됩니다.</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline btn-sm" onclick="openEditProd(null)"><svg class="ic-sm"><use href="#i-plus"/></svg> 물품 추가</button>
+            <button class="btn btn-outline btn-sm" id="sync-all-btn" onclick="syncAllToSheets()" style="display:none"><svg class="ic-sm"><use href="#i-cloud"/></svg> 전체 Sheets 동기화</button>
+          </div>
+        </div>
+        <div class="tab-bar" id="prod-tabs">
+          <div class="tab-item active" onclick="filterProdCat('전체',this)">전체 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;opacity:.6">60</span></div>
+          <div class="tab-item" onclick="filterProdCat('통합',this)">통합라인</div>
+          <div class="tab-item" onclick="filterProdCat('포장',this)">포장기</div>
+          <div class="tab-item" onclick="filterProdCat('계량',this)">계량기</div>
+          <div class="tab-item" onclick="filterProdCat('충진',this)">충진기</div>
+          <div class="tab-item" onclick="filterProdCat('인쇄',this)">인쇄·라벨</div>
+          <div class="tab-item" onclick="filterProdCat('이송',this)">이송·물류</div>
+          <div class="tab-item" onclick="filterProdCat('검사',this)">검사·선별</div>
+        </div>
+        <div class="toolbar">
+          <input class="search-inp" placeholder="물품명, 모델명 검색..." oninput="filterProds(this.value)"/>
+          <select class="filter-sel" onchange="filterProdStatus(this.value)">
+            <option value="">전체 상태</option>
+            <option value="active">활성</option>
+            <option value="inactive">비활성</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+          <table><thead><tr><th>No.</th><th>물품명</th><th>모델명</th><th>공정구분</th><th>납품 예정 가격</th><th>사진</th><th>상태</th><th>관리</th></tr></thead>
+          <tbody id="prod-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEC: 견적서 관리 -->
+    <div class="content" id="sec-quotes">
+      <div class="notice notice-info"><span>신청 업체에게 견적서를 등록하고 발송할 수 있습니다. 견적 확정 시 신청 상태가 자동으로 '확정'으로 변경되고 신청기업이 PDF를 다운로드할 수 있습니다.</span></div>
+      <div class="card">
+        <div class="card-hdr">
+          <div><div class="card-hdr-title">견적서 관리</div><div class="card-hdr-desc">신청 업체별 견적서 등록 및 발송 현황</div></div>
+          <button class="btn btn-primary btn-sm" onclick="openQuoteModal(null)"><svg class="ic-sm"><use href="#i-plus"/></svg> 견적서 작성</button>
+        </div>
+        <div class="toolbar">
+          <input class="search-inp" placeholder="업체명 검색..." oninput="filterQuotes(this.value)"/>
+          <select class="filter-sel" onchange="filterQuoteStatus(this.value)">
+            <option value="">전체 상태</option>
+            <option value="작성중">작성 중</option>
+            <option value="발송완료">발송 완료</option>
+            <option value="확정">확정</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+          <table><thead><tr><th>견적번호</th><th>업체명</th><th>접수번호</th><th>견적 금액</th><th>장비 수</th><th>상태</th><th>최종 수정일</th><th>관리</th></tr></thead>
+          <tbody id="qt-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEC: 대시보드 -->
+    <div class="content" id="sec-dashboard">
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-icon"><svg><use href="#i-factory"/></svg></div><div class="stat-label">등록 물품</div><div class="stat-value" id="db-eq">60</div><div class="stat-sub">활성 물품 수</div></div>
+        <div class="stat-card"><div class="stat-icon" style="color:var(--primary);background:var(--primary-50)"><svg><use href="#i-inbox"/></svg></div><div class="stat-label">총 신청 건</div><div class="stat-value" id="db-app">0</div><div class="stat-sub">2026년 누계</div></div>
+        <div class="stat-card"><div class="stat-icon" style="color:var(--accent);background:var(--accent-50)"><svg><use href="#i-money"/></svg></div><div class="stat-label">견적 발송 총액</div><div class="stat-value" id="db-total" style="font-size:18px">0원</div><div class="stat-sub">VAT 별도</div></div>
+        <div class="stat-card"><div class="stat-icon" style="color:var(--orange);background:var(--orange-l)"><svg><use href="#i-trending-up"/></svg></div><div class="stat-label">확정 전환율</div><div class="stat-value" id="db-rate">0%</div><div class="stat-sub" id="db-rate-sub">0/0건</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card"><div class="card-hdr"><div class="card-hdr-title">공정별 신청 현황</div></div><div style="padding:20px" id="proc-chart"></div></div>
+        <div class="card"><div class="card-hdr"><div class="card-hdr-title">물품별 선택 빈도 Top 5</div></div><div style="padding:20px" id="prod-chart"></div></div>
+      </div>
+      <div class="card" style="margin-top:16px"><div class="card-hdr"><div class="card-hdr-title">최근 신청 타임라인</div></div><div style="padding:20px"><ul class="tl" id="tl-list"></ul></div></div>
+    </div>
+
+    <!-- SEC: 매칭 설정 -->
+    <div class="content" id="sec-scoring">
+      <div class="card">
+        <div class="card-hdr">
+          <div>
+            <div class="card-hdr-title">장비 매칭 가중치 설정</div>
+            <div class="card-hdr-desc">신청기업 매칭 결과에 적용되는 가중치·패널티·표시 개수를 조정합니다. 저장 즉시 다음 매칭부터 적용됩니다.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline" onclick="resetScoringCfg()">↺ 기본값 복원</button>
+            <button class="btn btn-primary" onclick="saveScoringCfg()">💾 저장</button>
+          </div>
+        </div>
+        <div style="padding:24px;display:grid;gap:24px">
+
+          <!-- 가중치 -->
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--g700);margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--g100)">가중치 (점수 배점)</div>
+            <div id="scoring-maxscore-hint" style="margin-bottom:16px;padding:10px 16px;background:var(--primary-l,#eff6ff);border-radius:8px;font-size:13px;color:var(--primary);font-weight:600"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" id="weight-grid">
+              <div class="sc-field"><label class="sc-label">물성 일치 <span class="sc-hint">texture match</span></label><div class="sc-input-wrap"><input class="fc sc-inp" type="number" min="0" max="100" id="cfg-w_texture" oninput="updateMaxScoreHint()"/><span class="sc-unit">점</span></div></div>
+              <div class="sc-field"><label class="sc-label">포장형태 일치 (최대) <span class="sc-hint">cap 적용</span></label><div class="sc-input-wrap"><input class="fc sc-inp" type="number" min="0" max="100" id="cfg-w_pkg" oninput="updateMaxScoreHint()"/><span class="sc-unit">점</span></div></div>
+              <div class="sc-field"><label class="sc-label">공정 일치 (최대) <span class="sc-hint">cap 적용</span></label><div class="sc-input-wrap"><input class="fc sc-inp" type="number" min="0" max="100" id="cfg-w_proc" oninput="updateMaxScoreHint()"/><span class="sc-unit">점</span></div></div>
+              <div class="sc-field"><label class="sc-label">전기 적합</label><div class="sc-input-wrap"><input class="fc sc-inp" type="number" min="0" max="30" id="cfg-w_electric" oninput="updateMaxScoreHint()"/><span class="sc-unit">점</span></div></div>
+              <div class="sc-field"><label class="sc-label">공압 적합</label><div class="sc-input-wrap"><input class="fc sc-inp" type="number" min="0" max="20" id="cfg-w_air" oninput="updateMaxScoreHint()"/><span class="sc-unit">점</span></div></div>
+              <div class="sc-field"><label class="sc-label">공간 적합</label><div class="sc-input-wrap"><input class="fc sc-inp" type="number" min="0" max="20" id="cfg-w_space" oninput="updateMaxScoreHint()"/><span class="sc-unit">점</span></div></div>
+              <div class="sc-field"><label class="sc-label">통합 보너스 (2공정 이상)</label><div class="sc-input-wrap"><input class="fc sc-inp" type="number" min="0" max="20" id="cfg-w_tong_proc" oninput="updateMaxScoreHint()"/><span class="sc-unit">점</span></div></div>
+              <div class="sc-field"><label class="sc-label">통합 보너스 (category=통합)</label><div class="sc-input-wrap"><input class="fc sc-inp" type="number" min="0" max="20" id="cfg-w_tong_cat" oninput="updateMaxScoreHint()"/><span class="sc-unit">점</span></div></div>
+            </div>
+          </div>
+
+          <!-- 패널티 -->
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--g700);margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--g100)">🚫 패널티 (감점)</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="sc-field"><label class="sc-label">물성 불일치 <span class="sc-hint">공통 태그 장비 제외</span></label><div class="sc-input-wrap"><input class="fc sc-inp" type="number" min="0" max="100" id="cfg-p_texture"/><span class="sc-unit">점</span></div></div>
+              <div class="sc-field"><label class="sc-label">380V 전용 + 220V만 보유</label><div class="sc-input-wrap"><input class="fc sc-inp" type="number" min="0" max="50" id="cfg-p_electric"/><span class="sc-unit">점</span></div></div>
+              <div class="sc-field"><label class="sc-label">공압 없음 + 공압필수 장비</label><div class="sc-input-wrap"><input class="fc sc-inp" type="number" min="0" max="50" id="cfg-p_air"/><span class="sc-unit">점</span></div></div>
+              <div class="sc-field"><label class="sc-label">20㎡ 미만 + 대형공간 장비</label><div class="sc-input-wrap"><input class="fc sc-inp" type="number" min="0" max="30" id="cfg-p_space"/><span class="sc-unit">점</span></div></div>
+              <div class="sc-field" style="grid-column:1/-1"><label class="sc-label">패널티 합계 제외 임계값 <span class="sc-hint">이 점수 초과 시 추천 목록에서 제외</span></label><div class="sc-input-wrap"><input class="fc sc-inp" type="number" min="1" max="200" id="cfg-p_threshold"/><span class="sc-unit">점 초과 시 제외</span></div></div>
+            </div>
+          </div>
+
+          <!-- 결과 표시 -->
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--g700);margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--g100)">결과 표시 개수</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="sc-field"><label class="sc-label">공정별 추천 장비 수</label><div class="sc-input-wrap"><input class="fc sc-inp" type="number" min="1" max="10" id="cfg-top_per_proc"/><span class="sc-unit">개</span></div></div>
+              <div class="sc-field"><label class="sc-label">통합 추천 장비 수</label><div class="sc-input-wrap"><input class="fc sc-inp" type="number" min="1" max="10" id="cfg-top_integrated"/><span class="sc-unit">개</span></div></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL: 신청 상세 -->
+<div class="modal-ov" id="modal-app">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-hdr"><div><div class="modal-title" id="m-app-title">신청 상세</div><div class="modal-sub" id="m-app-sub"></div></div><button class="modal-close" onclick="closeModal('modal-app')">✕</button></div>
+    <div class="modal-body" id="m-app-body"></div>
+    <div class="modal-footer" id="m-app-footer"></div>
+  </div>
+</div>
+
+<!-- 견적서 상세 모달 (행 클릭 시) -->
+<div class="modal-ov" id="modal-qt-detail">
+  <div class="modal" style="max-width:720px">
+    <div class="modal-hdr"><div><div class="modal-title" id="m-qd-title">견적서 상세</div><div class="modal-sub" id="m-qd-sub"></div></div><button class="modal-close" onclick="closeModal('modal-qt-detail')">✕</button></div>
+    <div class="modal-body" id="m-qd-body"></div>
+    <div class="modal-footer" id="m-qd-footer"></div>
+  </div>
+</div>
+
+<!-- 공급 물품 상세 모달 (행 클릭 시) -->
+<div class="modal-ov" id="modal-prod-detail">
+  <div class="modal" style="max-width:720px">
+    <div class="modal-hdr"><div><div class="modal-title" id="m-pd-title">물품 상세</div><div class="modal-sub" id="m-pd-sub"></div></div><button class="modal-close" onclick="closeModal('modal-prod-detail')">✕</button></div>
+    <div class="modal-body" id="m-pd-body"></div>
+    <div class="modal-footer" id="m-pd-footer"></div>
+  </div>
+</div>
+
+<!-- MODAL: 물품 수정 -->
+<div class="modal-ov" id="modal-prod">
+  <div class="modal" style="max-width:700px">
+    <div class="modal-hdr"><div><div class="modal-title" id="m-prod-title">물품 수정</div><div class="modal-sub" id="m-prod-sub"></div></div><button class="modal-close" onclick="closeModal('modal-prod')">✕</button></div>
+    <div class="modal-body">
+      <div class="frow2">
+        <div class="fg"><label>물품명</label><input class="fc" id="p-name"/></div>
+        <div class="fg"><label>모델명</label><input class="fc" id="p-model"/></div>
+      </div>
+      <div class="frow2">
+        <div class="fg"><label>납품 예정 가격 (원)</label><input class="fc" id="p-price" type="number" step="100000"/></div>
+        <div class="fg"><label>공정구분</label>
+          <select class="fc" id="p-cat">
+            <option>통합</option><option>포장</option><option>계량</option><option>충진</option><option>인쇄</option><option>캡핑기</option><option>세병</option><option>교반</option><option>소분</option><option>검사</option><option>이송</option><option>기타</option><option>제함기</option><option>테이핑기</option><option>랩핑기</option><option>성형</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label>물품 설명</label><textarea class="fc" id="p-desc" rows="3"></textarea></div>
+
+      <div class="sec-label"><svg class="ic-sm"><use href="#i-camera"/></svg> 장비 사진 <span style="font-size:11px;font-weight:400;opacity:.7">최대 4장 · 장비 외관</span></div>
+      <div class="fg">
+        <div class="photo-grid" id="p-photos">
+          <div class="photo-th add-btn" onclick="document.getElementById('p-photo-inp').click()">+</div>
+        </div>
+        <input type="file" id="p-photo-inp" accept="image/*" multiple style="display:none" onchange="addProdPhoto(this,'p-photos',4)"/>
+        <div style="font-size:12px;color:var(--g400);margin-top:6px">JPG · PNG · 최대 4장</div>
+      </div>
+
+      <div class="sec-label"><svg class="ic-sm"><use href="#i-package"/></svg> 포장 제품 사진 <span style="font-size:11px;font-weight:400;opacity:.7">최대 4장 · 완성 포장 상태</span></div>
+      <div class="fg">
+        <div class="photo-grid" id="p-photos-pkg">
+          <div class="photo-th add-btn" onclick="document.getElementById('p-photo-pkg-inp').click()">+</div>
+        </div>
+        <input type="file" id="p-photo-pkg-inp" accept="image/*" multiple style="display:none" onchange="addProdPhoto(this,'p-photos-pkg',4)"/>
+        <div style="font-size:12px;color:var(--g400);margin-top:6px">JPG · PNG · 최대 4장</div>
+      </div>
+
+      <div class="sec-label">유튜브 영상 <span style="font-size:11px;font-weight:400;opacity:.7">최대 3개</span></div>
+      <div class="fg">
+        <div id="p-videos"></div>
+        <button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="addVideoInput('')">+ 영상 추가</button>
+        <div style="font-size:12px;color:var(--g400);margin-top:6px">대원팩(<strong>@daewon_pack</strong>) 채널 영상 URL을 입력해 주세요</div>
+      </div>
+
+      <div class="fg" style="margin-top:16px"><label>상태</label>
+        <select class="fc" id="p-status"><option value="active">활성 (신청화면 노출)</option><option value="inactive">비활성 (숨김)</option></select>
+      </div>
+      <div style="margin-top:20px;padding-top:16px;border-top:2px solid var(--g200)">
+        <div style="font-size:12px;font-weight:700;color:#7c3aed;letter-spacing:1px;margin-bottom:14px">장비 스펙 정보</div>
+        <div class="frow2">
+          <div class="fg">
+            <label>생산속도 (Production Speed)</label>
+            <div style="display:flex;align-items:center;gap:8px">
+              <input class="fc" id="p-spec-speed-val" placeholder="예: 30~60" style="flex:1;width:auto"/>
+              <span style="font-size:13px;font-weight:700;color:#374151;white-space:nowrap">bag/min</span>
+            </div>
+          </div>
+          <div class="fg">
+            <label>소비전력 (Total Power)</label>
+            <div style="display:flex;align-items:center;gap:8px">
+              <input class="fc" id="p-spec-power-val" placeholder="예: 3.5" style="flex:1;width:auto"/>
+              <span style="font-size:13px;font-weight:700;color:#374151;white-space:nowrap">kW</span>
+            </div>
+          </div>
+        </div>
+        <div class="frow2">
+          <div class="fg">
+            <label>포장재 종류 (Packing Material)</label>
+            <input class="fc" id="p-spec-packing" placeholder="예: PP/PE, OPP/CPP, NY/PE"/>
+          </div>
+          <div class="fg">
+            <label>전원사양 (Power Source)</label>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="font-size:13px;font-weight:700;color:#6b7280">AC</span>
+              <input class="fc" id="p-spec-volt-v" placeholder="220" style="width:68px"/>
+              <span style="font-size:13px;font-weight:700;color:#374151">V</span>
+              <select class="fc" id="p-spec-volt-phase" style="width:74px;padding:0 6px">
+                <option value="단상">단상</option>
+                <option value="3상">3상</option>
+              </select>
+              <input class="fc" id="p-spec-volt-freq" placeholder="60" style="width:56px"/>
+              <span style="font-size:13px;font-weight:700;color:#374151">Hz</span>
+            </div>
+          </div>
+        </div>
+        <div class="frow2">
+          <div class="fg">
+            <label>장비 외형 치수 (Dimension)</label>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+              <span style="font-size:13px;font-weight:700;color:#374151">W</span>
+              <input class="fc" id="p-spec-dim-w" placeholder="800" style="width:66px"/>
+              <span style="font-size:13px;color:#6b7280">× D</span>
+              <input class="fc" id="p-spec-dim-d" placeholder="1200" style="width:66px"/>
+              <span style="font-size:13px;color:#6b7280">× H</span>
+              <input class="fc" id="p-spec-dim-h" placeholder="1600" style="width:66px"/>
+              <span style="font-size:13px;font-weight:700;color:#374151">mm</span>
+            </div>
+          </div>
+          <div class="fg">
+            <label>장비 중량 (Weight)</label>
+            <div style="display:flex;align-items:center;gap:8px">
+              <input class="fc" id="p-spec-weight-val" placeholder="예: 350" style="flex:1;width:auto"/>
+              <span style="font-size:13px;font-weight:700;color:#374151;white-space:nowrap">kg</span>
+            </div>
+          </div>
+        </div>
+        <div class="fg">
+          <label>공압 사용 조건 (Compressed Air Requirement)</label>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <input class="fc" id="p-spec-air-p" placeholder="예: 5~7" style="width:80px"/>
+            <span style="font-size:13px;font-weight:700;color:#374151;white-space:nowrap">kgf/cm²</span>
+            <span style="color:#d1d5db;font-size:16px">/</span>
+            <input class="fc" id="p-spec-air-f" placeholder="예: 100" style="width:74px"/>
+            <span style="font-size:13px;font-weight:700;color:#374151;white-space:nowrap">L/min</span>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:20px;padding-top:16px;border-top:2px solid var(--g200)">
+        <div style="font-size:12px;font-weight:700;color:var(--primary);letter-spacing:1px;margin-bottom:14px">태그 정보 (콤마로 구분하여 입력)</div>
+        <div class="frow2">
+          <div class="fg"><label>물성 태그</label><input class="fc" id="p-tag-texture" placeholder="예: 분말,과립,액체"/></div>
+          <div class="fg"><label>포장형태 태그</label><input class="fc" id="p-tag-pkg" placeholder="예: 파우치,삼면포장"/></div>
+        </div>
+        <div class="frow2">
+          <div class="fg"><label>공정 태그</label><input class="fc" id="p-tag-process" placeholder="예: 계량,포장,이송"/></div>
+          <div class="fg"><label>제품·용도 태그</label><input class="fc" id="p-tag-product" placeholder="예: 소스,건식품,농산물"/></div>
+        </div>
+        <div class="frow2">
+          <div class="fg"><label>특성 태그</label><input class="fc" id="p-tag-feature" placeholder="예: 자동화,고속,위생"/></div>
+          <div class="fg"><label>설치공간 태그</label><input class="fc" id="p-tag-space" placeholder="예: 중형공간,대형공간"/></div>
+        </div>
+        <div class="frow2">
+          <div class="fg"><label>전기 태그</label><input class="fc" id="p-tag-electric" placeholder="예: 220V,380V3상"/></div>
+          <div class="fg"><label>공압 태그</label><input class="fc" id="p-tag-air" placeholder="예: 공압필수,중유량"/></div>
+        </div>
+        <div class="fg"><label>검색 키워드</label><input class="fc" id="p-tag-keyword" placeholder="예: 파우치포장,정량계량,스마트포장"/></div>
+        <div class="fg"><label>매칭 태그 (통합) <span style="font-size:11px;color:var(--g400)">— 신청기업 매칭에 사용되는 전체 태그</span></label><input class="fc" id="p-tags" placeholder="예: 분말,파우치,계량,포장,380V3상,공압필수"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-prod')">취소</button>
+      <button class="btn btn-primary" onclick="saveProd()">💾 저장 및 반영</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: 견적서 -->
+<div class="modal-ov" id="modal-quote">
+  <div class="modal">
+    <div class="modal-hdr"><div><div class="modal-title" id="m-qt-title">견적서 작성</div><div class="modal-sub" id="m-qt-sub">신청 업체에 발송할 견적서를 작성합니다.</div></div><button class="modal-close" onclick="closeModal('modal-quote')">✕</button></div>
+    <div class="modal-body">
+      <div class="frow2">
+        <div class="fg"><label>업체명</label><input class="fc" id="q-company" readonly style="background:var(--g50);cursor:default"/></div>
+        <div class="fg"><label>접수번호</label><input class="fc" id="q-receiptno" readonly style="background:var(--g50);cursor:default;font-family:'JetBrains Mono',monospace"/></div>
+      </div>
+      <div class="fg">
+        <label>견적 항목 <span style="font-size:12px;color:var(--g400);font-weight:400">(등록된 공급물품에서 선택)</span></label>
+        <div id="q-items"></div>
+        <button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="addQItem()">+ 항목 추가</button>
+      </div>
+      <div class="fg" style="margin-top:14px">
+        <label>옵션 / 추가 사양 <span style="font-size:12px;color:var(--g400);font-weight:400">(직접 입력 — 견적서 PDF 에 함께 표시)</span></label>
+        <div id="q-options"></div>
+        <button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="addQOption()">+ 옵션 추가</button>
+      </div>
+      <div style="background:var(--g50);border-radius:var(--r-sm);padding:14px 18px;margin-top:8px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:15px;font-weight:700;color:var(--g700)">합계 금액 (VAT 별도)</span>
+        <span class="price-text" style="font-size:20px" id="q-total-disp">0원</span>
+      </div>
+      <div class="fg" style="margin-top:16px"><label>공정명</label><input class="fc" id="q-process" placeholder="예: 계량·포장"/></div>
+      <div class="fg"><label>비고 / 특이사항</label><textarea class="fc" id="q-memo" placeholder="설치 조건, 납기일, 특이사항 등"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-quote')">취소</button>
+      <button class="btn btn-success" id="m-qt-confirm-btn" onclick="sendQuote()"><svg class="ic"><use href="#i-document"/></svg> <span id="m-qt-confirm-label">견적서 발급</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- PDF TEMPLATE -->
+<div id="pdf-tpl"><div class="pdf-wrap" id="pdf-content"></div></div>
+<!-- EQUIP PDF TEMPLATE -->
+<div id="pdf-equip-tpl"></div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════
+const SEC_MAP={applications:{el:'sec-applications',title:'신청 업체 관리'},products:{el:'sec-products',title:'공급 물품 목록'},quotes:{el:'sec-quotes',title:'견적서 관리'},dashboard:{el:'sec-dashboard',title:'현황 대시보드'},scoring:{el:'sec-scoring',title:'매칭 설정'}};
+
+// DEFAULT_EQ 는 eq_default.js 에서 로드됨 (P1-1 통합)
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let equipment=[],applications=[],quotes=[];
+// PDF 생성 중에는 _backgroundRefresh 가 quotes 배열을 교체하지 못하도록 게이트.
+// sendQuote 가 set → finally 에서 unset. autopoll/visibilitychange race 차단.
+let _pdfInProgress = false;
+let editProdId=null,editQtId=null;
+let prodCat='전체',prodQ='',prodSt='';
+let appQ='',appSt='',appProc='';
+let qtQ='',qtSt='';
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+window.onload=()=>{
+  document.getElementById('topbar-date').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+  initApiStatus('api-status-login');
+  if(sessionStorage.getItem('bpk_auth')==='1') showMain();
+};
+
+// ═══════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════
+async function doLogin(e){
+  e.preventDefault();
+  const id=document.getElementById('inp-id').value.trim();
+  const pw=document.getElementById('inp-pw').value;
+  const btn=document.querySelector('.login-btn');
+  btn.disabled=true; btn.textContent='확인 중...';
+  let ok=false;
+  if(API_ENABLED){
+    const res=await apiCall('auth',{id,pw});
+    ok=res&&res.ok;
+  } else {
+    ok=(id===CRED.id&&pw===CRED.pw); // 로컬 fallback
+  }
+  btn.disabled=false; btn.textContent='로그인';
+  if(ok){
+    sessionStorage.setItem('bpk_auth','1');
+    document.getElementById('login-err').style.display='none';
+    showMain();
+  } else {
+    document.getElementById('login-err').style.display='block';
+  }
+}
+function doLogout(){
+  if(!confirm('로그아웃 하시겠습니까?')) return;
+  _stopAutoPoll();
+  sessionStorage.removeItem('bpk_auth');
+  location.reload();
+}
+
+// ═══════════════════════════════════════════
+// LOAD DATA — Stale-While-Revalidate (SWR) 패턴
+// 1) localStorage 캐시로 즉시 UI 표시 (체감 0초)
+// 2) 백그라운드에서 API 갱신 + 조용히 재렌더 (작은 인디케이터로 알림)
+// ═══════════════════════════════════════════
+async function loadData(){
+  // Phase 1: localStorage 즉시 로드 (sync, 차단 없음)
+  _loadFromLocalStorage();
+
+  // Phase 2: API 모드면 백그라운드 갱신 (응답 안 기다림 — 사용자 즉시 작업 가능)
+  if(API_ENABLED){
+    _backgroundRefresh();
+  }
+}
+
+async function _backgroundRefresh(){
+  // PDF 생성 중에는 quotes/applications 배열 교체 금지 — race condition 차단.
+  // (60초 autopoll·visibilitychange·manualRefresh 모두 이 게이트로 막힘)
+  if (_pdfInProgress) return;
+  _setSyncing(true);
+  // 변경 감지용: 갱신 전 상태 스냅샷
+  const _prevAppIds = new Set(applications.map(a => a.id));
+  const _prevAppCount = applications.length;
+  const _prevQtConfirmedIds = new Set(quotes.filter(q=>q.status==='확정').map(q=>q.id));
+  try{
+    const [eqRes,appRes,qtRes,cfgRes] = await Promise.all([
+      apiCall('getEq'), apiCall('getApps'), apiCall('getQts'), apiCall('getCfg')
+    ]);
+
+    // 장비
+    if(eqRes && eqRes.data && eqRes.data.length > 0){
+      equipment = eqRes.data;
+      localStorage.setItem(SK.EQ, JSON.stringify(equipment));
+    } else if(!localStorage.getItem(SK.EQ)){
+      // 첫 부팅 + 서버에도 없음 → DEFAULT_EQ 시드 + 서버에 1회 업로드
+      equipment = DEFAULT_EQ.map(e=>({...e}));
+      localStorage.setItem(SK.EQ, JSON.stringify(equipment));
+      apiCall('bulkSaveEq', equipment);
+    }
+
+    // 신청 / 견적: 서버 = 정본, localStorage 도 캐시로 갱신 (다음 진입 시 즉시 표시용)
+    if(appRes && appRes.data){
+      applications = appRes.data;
+      localStorage.setItem(SK.APP, JSON.stringify(applications));
+    }
+    if(qtRes && qtRes.data){
+      quotes = qtRes.data;
+      localStorage.setItem(SK.QT, JSON.stringify(quotes));
+    }
+
+    // 매칭 설정
+    if(cfgRes && cfgRes.data && Object.keys(cfgRes.data).length > 0){
+      localStorage.setItem('bpk_scoring_cfg', JSON.stringify(cfgRes.data));
+    }
+
+    // 조용히 재렌더 (모달이 열려있어도 리스트만 갱신되므로 안전)
+    renderApps(); renderProds(); renderQuotes(); renderDashboard();
+
+    // 새 신청 감지 → 토스트 알림 (첫 로드는 제외)
+    if(_prevAppCount > 0){
+      const newApps = applications.filter(a => !_prevAppIds.has(a.id));
+      if(newApps.length > 0){
+        showToast(`새 신청 ${newApps.length}건이 도착했습니다`);
+        // 사이드바 신규 배지에 시각 강조 (3초 깜빡)
+        const badge = document.getElementById('badge-new');
+        if(badge){
+          badge.style.animation = 'pulse-badge 1s ease-in-out 3';
+          setTimeout(() => { badge.style.animation = ''; }, 3500);
+        }
+      }
+    }
+  }catch(err){
+    console.warn('백그라운드 데이터 갱신 실패, localStorage 유지', err);
+  }finally{
+    _setSyncing(false);
+  }
+}
+
+// ═══════════════════════════════════════════
+// AUTO POLLING — 60초마다 자동 갱신, 탭 비가시면 정지
+// ═══════════════════════════════════════════
+const POLL_INTERVAL_MS = 60 * 1000;
+let _pollTimerId = null;
+
+function _startAutoPoll(){
+  if(_pollTimerId) return;
+  _pollTimerId = setInterval(() => {
+    if(document.visibilityState === 'visible' && API_ENABLED){
+      _backgroundRefresh();
+    }
+  }, POLL_INTERVAL_MS);
+}
+function _stopAutoPoll(){
+  if(_pollTimerId){ clearInterval(_pollTimerId); _pollTimerId = null; }
+}
+
+// 탭 가시성 변경: 보이게 되면 즉시 1회 갱신 + 폴링 시작, 숨겨지면 폴링 정지
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible' && sessionStorage.getItem('bpk_auth') === '1'){
+    if(API_ENABLED) _backgroundRefresh();
+    _startAutoPoll();
+  } else {
+    _stopAutoPoll();
+  }
+});
+
+// 수동 갱신 (topbar 새로고침 버튼)
+function manualRefresh(){
+  if(!API_ENABLED){ showToast('로컬 모드에서는 갱신할 데이터가 없습니다.', 'warn'); return; }
+  _backgroundRefresh();
+}
+
+// 동기화 인디케이터 (작은 배지, 차단 없음)
+function _setSyncing(on){
+  let el = document.getElementById('sync-indicator');
+  if(!el){
+    el = document.createElement('span');
+    el.id = 'sync-indicator';
+    el.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:14px;font-size:11px;font-weight:600;background:var(--primary-l);color:var(--primary);transition:opacity .25s;font-family:Pretendard,sans-serif';
+    el.innerHTML = '<span style="display:inline-block;width:8px;height:8px;border:1.5px solid var(--primary);border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite"></span>동기화 중';
+    const tr = document.querySelector('.topbar-right');
+    if(tr) tr.insertBefore(el, tr.firstChild);
+  }
+  el.style.opacity = on ? '1' : '0';
+  // 완전히 사라지게 (interaction 방지)
+  setTimeout(() => { if(!on && el) el.style.display = 'none'; }, 300);
+  if(on){ el.style.display = 'inline-flex'; }
+}
+
+function _loadFromLocalStorage(){
+  const se=localStorage.getItem(SK.EQ);
+  equipment=se?JSON.parse(se):DEFAULT_EQ.map(e=>({...e}));
+  if(!se) localStorage.setItem(SK.EQ,JSON.stringify(equipment));
+  const sa=localStorage.getItem(SK.APP);
+  applications=sa?JSON.parse(sa):[];
+  const sq=localStorage.getItem(SK.QT);
+  quotes=sq?JSON.parse(sq):[];
+}
+
+function saveEq(){ localStorage.setItem(SK.EQ,JSON.stringify(equipment)); }
+function saveApps(){ localStorage.setItem(SK.APP,JSON.stringify(applications)); }
+function saveQts(){ localStorage.setItem(SK.QT,JSON.stringify(quotes)); }
+
+// 견적 ID 생성 — 로컬 quotes 의 최고 번호 + 1.
+// (length+1 방식은 _backgroundRefresh 지연·삭제·다중 디바이스 상황에서 충돌 위험. 서버에도 이중 방어 있음)
+function _nextQuoteId(){
+  const PREFIX = 'QT-2026-';
+  const maxN = quotes.reduce((m, q) => {
+    const id = String(q && q.id || '');
+    if (!id.startsWith(PREFIX)) return m;
+    const n = parseInt(id.slice(PREFIX.length), 10);
+    return (Number.isFinite(n) && n > m) ? n : m;
+  }, 0);
+  return PREFIX + String(maxN + 1).padStart(3, '0');
+}
+
+async function syncApp(app,isNew){ saveApps(); if(API_ENABLED){ const r=await apiCall(isNew?'saveApp':'updateApp',app); if(!r||!r.ok) showToast('서버 동기화 실패(로컬 저장됨)','warn'); } }
+async function syncQt(qt,isNew){
+  saveQts();
+  if(!API_ENABLED) return;
+  // P2-G6: 새 견적 발급(saveQt)에만 idempotency 적용 — updateQt 는 id 기준 update 라 자체 idempotent
+  const payload = isNew
+    ? Object.assign({}, qt, { _idemKey: _ensureIdempotencyKey('saveQt') })
+    : qt;
+  const r = await apiCall(isNew?'saveQt':'updateQt', payload);
+  if(!r || !r.ok){ showToast('서버 동기화 실패(로컬 저장됨)','warn'); return; }
+  // saveQuoteWithVersion 이 권위적으로 id/version 을 결정 → 서버 응답으로 로컬 qt 갱신
+  if (isNew) {
+    if (r.id && r.id !== qt.id) {
+      const oldId = qt.id; qt.id = r.id;
+      showToast(`견적 ID 충돌 해소: ${oldId} → ${r.id}`, 'warn');
+    }
+    if (r.version && Number(r.version) !== Number(qt.version)) qt.version = r.version;
+    saveQts();
+    // P2-G6: 성공 후 키 삭제 → 다음 견적은 새 키
+    _clearIdempotencyKey('saveQt');
+  }
+}
+async function syncEq(eq, isNew){
+  saveEq();
+  if(!API_ENABLED) return;
+  // P5-G11: 신규 장비는 서버 ID 충돌 가드 (_isNew 플래그)
+  const payload = isNew ? Object.assign({}, eq, { _isNew: true }) : eq;
+  const r = await apiCall('upsertEq', payload);
+  if(!r || !r.ok){ showToast('서버 동기화 실패(로컬 저장됨)','warn'); return; }
+  // 서버가 ID 충돌로 재발급한 경우 로컬 상태 동기화
+  if (isNew && r.id && r.id !== eq.id) {
+    const oldId = eq.id;
+    eq.id = r.id;
+    saveEq();
+    showToast(`장비 ID 충돌 해소: ${oldId} → ${r.id}`, 'warn');
+  }
+}
+async function syncDeleteEq(id){ saveEq(); if(API_ENABLED) await apiCall('deleteEq',{id}); }
+
+// 노션 즉시 동기화 — 사이드바 시스템 섹션의 '노션 동기화' 메뉴 클릭 시 호출
+// GAS의 syncFromNotion()을 즉시 실행 (5분 폴링 트리거 안 기다리고)
+async function syncNotionNow(){
+  const btn = document.getElementById('nav-notion-sync');
+  if(btn) btn.style.opacity = '0.5';
+  if(typeof showApiLoading === 'function') showApiLoading('노션 동기화 중...');
+  try {
+    if(!API_ENABLED){
+      showToast('API가 연결되지 않았습니다.','error');
+      return;
+    }
+    const r = await apiCall('syncNotionNow', {});
+    if(r && r.ok){
+      const n = r.changed || 0;
+      const scanned = r.scanned || 0;
+      if(n > 0){
+        showToast(`${n}건 변경 반영됨 (${scanned}건 스캔)`,'ok');
+      } else {
+        showToast(scanned > 0 ? `변경 없음 (${scanned}건 스캔)` : '변경 없음');
+      }
+    } else {
+      showToast('노션 동기화 실패: ' + (r && r.error || '알 수 없음'),'error');
+    }
+  } catch(e) {
+    showToast('노션 동기화 오류: ' + e,'error');
+  } finally {
+    if(typeof hideApiLoading === 'function') hideApiLoading();
+    if(btn) btn.style.opacity = '';
+  }
+}
+
+async function syncAllToSheets(){
+  if(!API_ENABLED){ showToast('API가 연결되지 않았습니다.','error'); return; }
+  if(!confirm(`장비 ${equipment.length}개를 전체 동기화합니다.\n사진은 Google Drive에 업로드됩니다.\n계속하시겠습니까?`)) return;
+  showApiLoading('장비 전체를 Sheets에 동기화 중...');
+  try{
+    const synced=[];
+    for(let i=0;i<equipment.length;i++){
+      const eq={...equipment[i]};
+      let photos=[...(eq.photos||[])];
+      let photos_pkg=[...(eq.photos_pkg||[])];
+      const hasnew=photos.some(p=>p.startsWith('data:'))||photos_pkg.some(p=>p.startsWith('data:'));
+      if(hasnew){
+        showApiLoading(`사진 업로드 중... (${i+1}/${equipment.length}) ${eq.name}`);
+        photos=await apiUploadPhotos(photos,`eq_${eq.name}`,{type:'equipment',eqName:eq.name});
+        photos_pkg=await apiUploadPhotos(photos_pkg,`pkg_${eq.name}`,{type:'pkg',eqName:eq.name});
+        eq.photos=photos; eq.photos_pkg=photos_pkg;
+        equipment[i]=eq;
+      }
+      synced.push(eq);
+    }
+    saveEq();
+    showApiLoading('Sheets에 저장 중...');
+    const r=await apiCall('bulkSaveEq',synced);
+    if(r&&r.ok){ showToast(`${synced.length}개 장비 동기화 완료!`); }
+    else{ showToast('Sheets 저장 실패','error'); }
+  }catch(e){ showToast('오류: '+e.message,'error'); }
+  finally{ hideApiLoading(); }
+}
+
+// ═══════════════════════════════════════════
+// SHOW MAIN
+// ═══════════════════════════════════════════
+async function showMain(){
+  document.getElementById('view-login').style.display='none';
+  document.getElementById('view-main').classList.add('active');
+  await loadData();
+  initApiStatus('api-status-top');
+  if(API_ENABLED){ const sb=document.getElementById('sync-all-btn'); if(sb) sb.style.display=''; }
+  renderApps(); renderProds(); renderQuotes(); renderDashboard();
+  // 자동 폴링 시작 (60초 주기, 탭 보일 때만)
+  _startAutoPoll();
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function showSec(key){
+  Object.values(SEC_MAP).forEach(v=>document.getElementById(v.el).classList.remove('active'));
+  document.getElementById(SEC_MAP[key].el).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach((n,i)=>n.classList.toggle('active',['applications','products','quotes','dashboard','scoring'][i]===key));
+  document.getElementById('topbar-title').textContent=SEC_MAP[key].title;
+  if(key==='scoring') loadScoringCfg();
+  // T1-2: 견적서 관리 진입 시 GAS pre-warm — 콜드 스타트 회피
+  if(key==='quotes' && API_ENABLED){
+    apiCall('ping',{}).catch(()=>{});  // fire-and-forget
+  }
+  // 모바일에서는 메뉴 선택 시 자동으로 사이드바 닫기 (P4-1)
+  if(window.matchMedia('(max-width:900px)').matches) toggleSidebar(false);
+}
+
+// 사이드바 토글 (P4-1: 모바일 햄버거 메뉴)
+function toggleSidebar(open){
+  const sb=document.querySelector('.sidebar');
+  const bd=document.getElementById('sb-backdrop');
+  if(!sb||!bd) return;
+  const willOpen = open===undefined ? !sb.classList.contains('open') : !!open;
+  sb.classList.toggle('open',willOpen);
+  bd.classList.toggle('open',willOpen);
+  document.body.style.overflow = willOpen ? 'hidden' : '';
+}
+
+// ═══════════════════════════════════════════
+// SCORING CONFIG
+// ═══════════════════════════════════════════
+const DEFAULT_SCORING_CFG={
+  w_texture:40,w_pkg:30,w_proc:20,
+  w_electric:3,w_air:2,w_space:2,
+  w_tong_proc:5,w_tong_cat:3,
+  p_texture:35,p_electric:15,p_air:20,p_space:10,
+  p_threshold:30,
+  top_per_proc:3,top_integrated:3
+};
+
+function loadScoringCfg(){
+  let cfg=DEFAULT_SCORING_CFG;
+  try{ cfg=Object.assign({},DEFAULT_SCORING_CFG,JSON.parse(localStorage.getItem('bpk_scoring_cfg')||'{}')); }catch(e){}
+  Object.keys(cfg).forEach(k=>{
+    const el=document.getElementById('cfg-'+k);
+    if(el) el.value=cfg[k];
+  });
+  updateMaxScoreHint();
+}
+
+function saveScoringCfg(){
+  const cfg={};
+  Object.keys(DEFAULT_SCORING_CFG).forEach(k=>{
+    const el=document.getElementById('cfg-'+k);
+    if(el) cfg[k]=parseFloat(el.value)||0;
+  });
+  localStorage.setItem('bpk_scoring_cfg',JSON.stringify(cfg));
+  if(API_ENABLED) apiCall('saveCfg',cfg);
+  const btn=document.querySelector('#sec-scoring .btn-primary');
+  const orig=btn.innerHTML;
+  btn.innerHTML='저장됨';
+  btn.disabled=true;
+  setTimeout(()=>{ btn.innerHTML=orig; btn.disabled=false; },1500);
+}
+
+function resetScoringCfg(){
+  if(!confirm('가중치를 기본값으로 되돌립니다. 계속할까요?')) return;
+  localStorage.removeItem('bpk_scoring_cfg');
+  loadScoringCfg();
+}
+
+function updateMaxScoreHint(){
+  const ids=['w_texture','w_pkg','w_proc','w_electric','w_air','w_space','w_tong_proc','w_tong_cat'];
+  const total=ids.reduce((s,k)=>{ const el=document.getElementById('cfg-'+k); return s+(el?parseFloat(el.value)||0:0); },0);
+  const hint=document.getElementById('scoring-maxscore-hint');
+  if(hint) hint.textContent=`현재 최대 점수 합계: ${total}점 (100% 매칭 시 기준점)`;
+}
+
+// ═══════════════════════════════════════════
+// STATUS
+// ═══════════════════════════════════════════
+function statusBadge(s){
+  const m={'신청접수':'b-new','검토중':'b-review','수정중':'b-mod','확정':'b-ok','반려':'b-rej'};
+  const ic={'신청접수':'i-mail','검토중':'i-clock','수정중':'i-edit','확정':'i-check','반려':'i-x'};
+  const id=ic[s]||'i-mail';
+  return `<span class="badge ${m[s]||'b-new'}"><svg class="ic-sm"><use href="#${id}"/></svg> ${s}</span>`;
+}
+
+// ═══════════════════════════════════════════
+// APPLICATIONS
+// ═══════════════════════════════════════════
+function filterApps(q){appQ=q;renderApps();}
+function filterAppStatus(v){appSt=v;renderApps();}
+function filterAppProcess(v){appProc=v;renderApps();}
+
+// 카운팅 박스 클릭 → 상태 필터 + 드롭다운 동기화
+function setStatFilter(v){
+  appSt = v;
+  const dd = document.getElementById('app-status-filter');
+  if(dd){
+    // 드롭다운에 해당 값이 존재하면 동기화 (검토중/수정중 등 카드에 없는 값은 그대로 둠)
+    const has = Array.from(dd.options).some(o => o.value === v);
+    if(has) dd.value = v;
+    else if(v === '') dd.value = '';
+  }
+  renderApps();
+}
+
+// 펼쳐진 그룹 추적 (재렌더 시 상태 유지)
+let _expandedGroups = new Set();
+function toggleAppGroup(groupId){
+  if(_expandedGroups.has(groupId)) _expandedGroups.delete(groupId);
+  else _expandedGroups.add(groupId);
+  renderApps();
+}
+
+function renderApps(){
+  let data=applications.filter(a=>{
+    const mq=!appQ||a.company.includes(appQ)||a.manager.includes(appQ);
+    const ms=!appSt||a.status===appSt;
+    const mp=!appProc||(a.processes||[]).includes(appProc);
+    return mq&&ms&&mp;
+  });
+  const tb=document.getElementById('app-tbody');
+  if(!data.length){
+    tb.innerHTML = `<tr><td colspan="9"><div class="empty"><svg class="empty-icon" style="width:42px;height:42px;color:var(--g300)"><use href="#i-inbox"/></svg><div class="empty-txt">신청 내역이 없습니다.</div></div></td></tr>`;
+  } else {
+    const groups = groupAppsByBizno(data);
+    tb.innerHTML = groups.map(g => _renderAppGroup(g)).join('');
+  }
+
+  document.getElementById('st-total').textContent=applications.length;
+  document.getElementById('st-new').textContent=applications.filter(a=>a.status==='신청접수').length;
+  document.getElementById('st-ok').textContent=applications.filter(a=>a.status==='확정').length;
+  document.getElementById('badge-new').textContent=applications.filter(a=>a.status==='신청접수').length;
+
+  // 메트릭바 active 상태 동기화 (필터에 해당하는 메트릭에만 .active)
+  document.querySelectorAll('.metric[data-stfilter]').forEach(c => {
+    c.classList.toggle('active', c.dataset.stfilter === appSt);
+  });
+
+  // 중복 / 변경 알림 카드 — 전체 데이터 기준으로 회사별 중복·변경 집계
+  _renderStatAlert();
+
+  // 컬럼 리사이저 초기화 (한 번만) + 저장된 폭 복원
+  _initColResizers();
+}
+
+// ── 컬럼 리사이저 (헤더 우측 6px 영역 드래그로 폭 조절, 저장)
+const _COL_LS_KEY = 'bpk_app_col_widths_v1';
+function _restoreColWidths(){
+  try{
+    const raw = localStorage.getItem(_COL_LS_KEY);
+    if(!raw) return;
+    const map = JSON.parse(raw);
+    const cols = document.querySelectorAll('#app-table colgroup col');
+    cols.forEach(col => {
+      const k = col.dataset.key;
+      if(k && map[k]) col.style.width = map[k] + 'px';
+    });
+  }catch(e){}
+}
+function _saveColWidths(){
+  const cols = document.querySelectorAll('#app-table colgroup col');
+  const map = {};
+  cols.forEach(col => {
+    const k = col.dataset.key;
+    if(k) map[k] = col.offsetWidth;
+  });
+  try{ localStorage.setItem(_COL_LS_KEY, JSON.stringify(map)); }catch(e){}
+}
+function _initColResizers(){
+  const table = document.getElementById('app-table');
+  if(!table || table._resizerWired) return;
+  table._resizerWired = true;
+  _restoreColWidths();
+  const ths = table.querySelectorAll('thead th');
+  const cols = table.querySelectorAll('colgroup col');
+  ths.forEach((th, i) => {
+    if(i === ths.length - 1) return; // 마지막 컬럼은 핸들 생략
+    const col = cols[i];
+    if(!col) return;
+    const handle = document.createElement('span');
+    handle.className = 'col-resizer';
+    handle.title = '드래그하여 폭 조절 · 더블클릭 시 초기화';
+    th.appendChild(handle);
+    handle.addEventListener('mousedown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const startX = e.clientX;
+      const startW = col.offsetWidth;
+      handle.classList.add('dragging');
+      document.body.classList.add('col-resizing');
+      const onMove = (ev) => {
+        const newW = Math.max(60, startW + (ev.clientX - startX));
+        col.style.width = newW + 'px';
+      };
+      const onUp = () => {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        handle.classList.remove('dragging');
+        document.body.classList.remove('col-resizing');
+        _saveColWidths();
+      };
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    });
+    // 더블클릭 → 해당 컬럼만 초기 폭으로
+    handle.addEventListener('dblclick', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      col.style.width = '';  // colgroup 의 inline 기본 width 로 복귀 → 사실 inline 이라 비우면 0; 대신 attribute 기본값 재적용
+      const defAttr = col.getAttribute('style');
+      // 기본은 HTML 정의시점의 width — 간단히 dataset 보존이 없으므로 LS 의 해당 키만 제거 후 페이지 reload 권장
+      try{
+        const raw = localStorage.getItem(_COL_LS_KEY);
+        if(raw){
+          const map = JSON.parse(raw);
+          delete map[col.dataset.key];
+          localStorage.setItem(_COL_LS_KEY, JSON.stringify(map));
+        }
+      }catch(_e){}
+    });
+  });
+}
+
+// 중복(같은 contentHash 2건+) / 변경(서로 다른 contentHash 2건+) 회사 집계 + 표시
+function _renderStatAlert(){
+  const allGroups = groupAppsByBizno(applications);
+  const dupCompanies = [];
+  const chgCompanies = [];
+  allGroups.forEach(g => {
+    const counts = {};
+    g.all.forEach(a => { const h = a.contentHash || '__none__'; counts[h] = (counts[h] || 0) + 1; });
+    const dupCnt = Object.values(counts).filter(c => c >= 2).reduce((s,c)=>s+c,0); // 중복으로 묶인 행 수
+    const variants = Object.keys(counts).length; // 서로 다른 내용 가짓수
+    if(g.hasDuplicates) dupCompanies.push({ name: g.company || '(상호 미입력)', count: dupCnt });
+    if(g.hasChanges)    chgCompanies.push({ name: g.company || '(상호 미입력)', count: variants });
+  });
+  const dupEl = document.getElementById('st-dup');
+  const chgEl = document.getElementById('st-chg');
+  if(dupEl) dupEl.textContent = dupCompanies.length;
+  if(chgEl) chgEl.textContent = chgCompanies.length;
+  const listEl = document.getElementById('st-alert-list');
+  if(!listEl) return;
+  if(!dupCompanies.length && !chgCompanies.length){
+    listEl.innerHTML = '<div class="alert-empty">알림 없음</div>';
+    return;
+  }
+  // 회사별로 묶기 (중복+변경 동시 가능) → 가로 wrap 칩
+  const byName = {};
+  dupCompanies.forEach(d => { (byName[d.name] = byName[d.name] || {}).dup = d.count; });
+  chgCompanies.forEach(c => { (byName[c.name] = byName[c.name] || {}).chg = c.count; });
+  listEl.innerHTML = Object.keys(byName).map(name => {
+    const r = byName[name];
+    // 카테고리 — dup/chg/both 에 따라 좌측 dot 컬러 분류
+    const cls = (r.dup && r.chg) ? 'both' : r.dup ? 'dup' : 'chg';
+    const tags = [];
+    if(r.dup) tags.push(`<span class="tg dup">중복<span class="n">${r.dup}</span></span>`);
+    if(r.chg) tags.push(`<span class="tg chg">변경<span class="n">${r.chg}</span></span>`);
+    const tagBlock = tags.join('<span class="sep"></span>');
+    return `<div class="alert-chip ${cls}"><span class="dot"></span><svg class="ic-c"><use href="#i-clipboard"/></svg><span class="nm">${name}</span><span class="sep"></span>${tagBlock}</div>`;
+  }).join('');
+}
+
+// 그룹 헤더 + 자식 행
+function _renderAppGroup(g){
+  const groupId = 'grp-' + (g.bizno || g.latest.id).replace(/[^a-zA-Z0-9가-힣]/g,'').slice(0,32);
+  const expanded = _expandedGroups.has(groupId) || g.all.length === 1;
+  const uniqueHashes = new Set(g.all.map(a => a.contentHash || a.id));
+  const dupCount = g.all.length - uniqueHashes.size; // 중복 행 수
+  const isMulti = g.all.length >= 2;
+
+  let html = `<tr class="grp-hdr-row" data-grp="${groupId}" onclick="toggleAppGroup('${groupId}')">
+    <td colspan="9" style="padding:12px 16px;background:var(--g50);cursor:pointer;border-bottom:1px solid var(--g200)">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <svg class="ic" style="color:var(--primary);flex-shrink:0"><use href="#i-clipboard"/></svg>
+        <span class="fw" style="font-size:14.5px">${g.company||'(이름없음)'}</span>
+        <span style="font-size:12px;color:var(--g500);font-weight:600">${g.all.length}건</span>
+        ${dupCount>0 ? `<span class="badge b-rej" style="font-size:10.5px">중복 ${dupCount}건</span>` : ''}
+        ${g.hasChanges && uniqueHashes.size>=2 ? `<span class="badge b-mod" style="font-size:10.5px">변경 ${uniqueHashes.size-1}건</span>` : ''}
+        <span style="margin-left:auto;display:flex;gap:6px" onclick="event.stopPropagation()">
+          ${dupCount>0 ? `<button class="btn btn-sm btn-outline" onclick="openDedupModal('${g.bizno||''}')"><svg class="ic-sm"><use href="#i-trash"/></svg> 중복 정리</button>` : ''}
+          ${isMulti ? `<button class="btn btn-sm btn-outline" onclick="openCompareModal('${g.bizno||''}')"><svg class="ic-sm"><use href="#i-eye"/></svg> 비교</button>` : ''}
+        </span>
+      </div>
+    </td>
+  </tr>`;
+
+  if(expanded){
+    html += g.all.map((a, i) => _renderAppRow(a, i, g)).join('');
+  }
+  return html;
+}
+
+function _renderAppRow(a, i, g){
+  const eqNames=(a.equipment||[]).map(id=>{const e=equipment.find(x=>x.id===id);return e?e.name:''}).filter(Boolean).join(', ');
+  const sameHashCount = g.all.filter(x => (x.contentHash||x.id) === (a.contentHash||a.id)).length;
+  let label = '';
+  if(g.all.length>1){
+    if(i===0) label = '<span class="badge b-new" style="margin-left:6px;font-size:10px;vertical-align:middle">최신</span>';
+    if(sameHashCount>=2 && i>0) label += '<span class="badge b-rej" style="margin-left:6px;font-size:10px;vertical-align:middle">중복</span>';
+  }
+  return `<tr onclick="openAppDetail('${a.id}')" style="cursor:pointer">
+    <td><span class="mono">${a.id}</span>${label}</td>
+    <td>${a.manager||'-'}</td>
+    <td><span class="mono" style="font-size:11px">${a.phone||''}</span></td>
+    <td>${a.pname||'-'}</td>
+    <td>${(a.processes||[]).map(p=>`<span class="badge b-new" style="margin:1px;font-size:11px">${p}</span>`).join('')}</td>
+    <td style="font-size:12px;color:var(--g500)">${eqNames||'-'}</td>
+    <td>${statusBadge(a.status)}</td>
+    <td><span class="mono" style="font-size:10px">${a.date}</span></td>
+    <td onclick="event.stopPropagation()" style="white-space:nowrap">
+      <button class="btn btn-sm btn-outline" onclick="openAppDetail('${a.id}')">상세</button>
+      <button class="btn btn-sm btn-primary" style="margin-left:4px" onclick="openQuoteModal('${a.id}')">견적</button>
+    </td>
+  </tr>`;
+}
+
+// ═══════════════════════════════════════════
+// 중복 정리 모달 — 사용자가 삭제할 행 선택
+// ═══════════════════════════════════════════
+function openDedupModal(bizno){
+  const list = applications.filter(a => (a.bizno||'') === bizno);
+  if(!list.length) return;
+  // 그룹 안에서 같은 contentHash 끼리 묶기
+  const hashGroups = {};
+  list.forEach(a => {
+    const h = a.contentHash || ('__none_' + a.id);
+    if(!hashGroups[h]) hashGroups[h] = [];
+    hashGroups[h].push(a);
+  });
+  const dups = Object.values(hashGroups).filter(g => g.length >= 2);
+  if(!dups.length){ showToast('중복 항목이 없습니다.', 'warn'); return; }
+
+  const dupRows = dups.flatMap(g => g.slice().sort((a,b) => a.date < b.date ? -1 : 1));
+  const company = list[0].company;
+
+  const html = `
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title">중복 신청 정리</div>
+        <div class="modal-sub">${company} · 동일 내용으로 중복 제출된 신청 ${dupRows.length}건</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-dedup')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="notice notice-warn" style="margin-bottom:14px">
+        삭제할 행을 선택해 주세요. 삭제된 데이터는 복구할 수 없습니다.<br>
+        <small style="opacity:.85">동일한 contentHash 의 행 중 1건은 반드시 남겨야 합니다.</small>
+      </div>
+      <div id="dedup-list" style="display:flex;flex-direction:column;gap:6px">
+        ${dups.map((grp, gi) => `
+          <div style="border:1px solid var(--g200);border-radius:8px;padding:10px 12px;background:var(--g50)">
+            <div style="font-size:11px;font-weight:700;color:var(--g500);margin-bottom:8px;letter-spacing:.5px">중복 그룹 ${gi+1} · ${grp.length}건 (모두 동일 내용)</div>
+            ${grp.map((a, ai) => `
+              <label style="display:flex;align-items:center;gap:10px;padding:6px 4px;cursor:pointer">
+                <input type="checkbox" class="dedup-chk" data-id="${a.id}" data-grp="${gi}" style="width:18px;height:18px;accent-color:var(--danger)"/>
+                <span class="mono" style="font-size:11px;color:var(--g500);min-width:120px">${a.id}</span>
+                <span class="mono" style="font-size:11px;color:var(--g500)">${a.date}</span>
+                <span style="font-size:12px;color:var(--g700);margin-left:auto">${statusBadge(a.status)}</span>
+                ${ai===0?'<span class="badge b-new" style="font-size:10px">가장 오래됨</span>':''}
+              </label>
+            `).join('')}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-dedup')">취소</button>
+      <button class="btn btn-danger" onclick="confirmDedup()" id="dedup-confirm-btn"><svg class="ic-sm"><use href="#i-trash"/></svg> 선택한 항목 삭제</button>
+    </div>`;
+  let dedupModal = document.getElementById('modal-dedup');
+  if(!dedupModal){
+    dedupModal = document.createElement('div');
+    dedupModal.id = 'modal-dedup';
+    dedupModal.className = 'modal-ov';
+    dedupModal.innerHTML = '<div class="modal" style="max-width:680px"></div>';
+    document.body.appendChild(dedupModal);
+    dedupModal.addEventListener('click', e => { if(e.target===dedupModal) closeModal('modal-dedup'); });
+  }
+  dedupModal.querySelector('.modal').innerHTML = html;
+  openModal('modal-dedup');
+}
+
+async function confirmDedup(){
+  const selected = [...document.querySelectorAll('.dedup-chk:checked')].map(c => c.dataset.id);
+  if(!selected.length){ alert('삭제할 항목을 1개 이상 선택해 주세요.'); return; }
+  // 같은 그룹의 모든 행이 선택됐으면 막음 (1건은 반드시 남김)
+  const byGrp = {};
+  document.querySelectorAll('.dedup-chk').forEach(c => {
+    const g = c.dataset.grp;
+    if(!byGrp[g]) byGrp[g] = { total:0, selected:0 };
+    byGrp[g].total++;
+    if(c.checked) byGrp[g].selected++;
+  });
+  for(const g in byGrp){
+    if(byGrp[g].selected >= byGrp[g].total){
+      alert(`중복 그룹 ${parseInt(g)+1} 의 모든 행이 선택되었습니다.\n각 그룹에서 최소 1건은 남겨야 합니다.`);
+      return;
+    }
+  }
+  if(!confirm(`선택한 ${selected.length}건의 신청을 영구 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.`)) return;
+
+  const btn = document.getElementById('dedup-confirm-btn');
+  btn.disabled = true; btn.textContent = '삭제 중...';
+  try {
+    if(API_ENABLED){
+      const res = await apiCall('deleteApps', { ids: selected });
+      if(!res || !res.ok){ throw new Error(res?.error || '서버 응답 이상'); }
+    }
+    applications = applications.filter(a => !selected.includes(a.id));
+    saveApps();
+    closeModal('modal-dedup');
+    renderApps(); renderDashboard();
+    showToast(`${selected.length}건이 삭제되었습니다.`);
+  } catch(e){
+    alert('삭제 실패: ' + e.message);
+    btn.disabled = false; btn.innerHTML = '<svg class="ic-sm"><use href="#i-trash"/></svg> 선택한 항목 삭제';
+  }
+}
+
+// ═══════════════════════════════════════════
+// 비교 모달 — 같은 회사의 2개 신청을 좌우 비교
+// ═══════════════════════════════════════════
+function openCompareModal(bizno){
+  const list = applications.filter(a => (a.bizno||'') === bizno);
+  if(list.length < 2){ showToast('비교할 신청이 2건 이상 있어야 합니다.', 'warn'); return; }
+  const sorted = list.slice().sort((a,b) => a.date < b.date ? 1 : -1);
+  const left = sorted[0]; // 최신
+  const right = sorted[1]; // 그 이전
+  const company = left.company;
+
+  const fields = [
+    ['일시', a => a.date],
+    ['상태', a => a.status],
+    ['생산 제품', a => a.pname || '-'],
+    ['제품 물성', a => a.texture || '-'],
+    ['포장 형태', a => (a.pkgtypes||[]).join(', ') || '-'],
+    ['일 수량', a => a.qty || '-'],
+    ['목표 속도', a => a.speed ? a.speed + '개/분' : '-'],
+    ['도입 목적', a => a.problem_type || '-'],
+    ['공정 문제점', a => (a.problem_points||[]).join(', ') || '-'],
+    ['개선 공정', a => (a.processes||[]).join(', ') || '-'],
+    ['선택 장비', a => (a.equipment||[]).map(id => { const e = equipment.find(x => x.id===id); return e ? e.name : '#'+id; }).join(', ') || '-'],
+    ['전기', a => (a.electric||[]).join(', ') || '-'],
+    ['공압', a => (a.air_yn||'-') + (a.air_flow ? ' / '+a.air_flow : '')],
+    ['공간', a => (a.space_w && a.space_h) ? `${a.space_w}m × ${a.space_h}m` : '-'],
+    ['추가 요청', a => a.memo || '-']
+  ];
+
+  const rows = fields.map(([label, fn]) => {
+    const lv = fn(left); const rv = fn(right);
+    const diff = String(lv) !== String(rv);
+    return `<tr style="${diff?'background:#fffbeb':''}">
+      <td style="padding:8px 10px;font-size:12px;color:var(--g500);font-weight:600;border-bottom:1px solid var(--g100);width:100px">${label}</td>
+      <td style="padding:8px 10px;font-size:13px;border-bottom:1px solid var(--g100);${diff?'font-weight:700;color:#92400e':'color:var(--g700)'}">${lv}</td>
+      <td style="padding:8px 10px;font-size:13px;border-bottom:1px solid var(--g100);${diff?'font-weight:700;color:#92400e':'color:var(--g700)'}">${rv}</td>
+    </tr>`;
+  }).join('');
+
+  const html = `
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title">신청 비교</div>
+        <div class="modal-sub">${company} · 최신 2건 비교 (다른 항목은 노란색)</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-compare')">✕</button>
+    </div>
+    <div class="modal-body" style="padding:16px 20px">
+      <table style="width:100%;border-collapse:collapse">
+        <thead>
+          <tr>
+            <th style="padding:8px 10px;font-size:11px;color:var(--g500);text-align:left;border-bottom:2px solid var(--g300);width:100px">항목</th>
+            <th style="padding:8px 10px;font-size:11px;color:var(--primary);text-align:left;border-bottom:2px solid var(--g300)">${left.id} <span class="badge b-new" style="font-size:9px;margin-left:4px">최신</span></th>
+            <th style="padding:8px 10px;font-size:11px;color:var(--g600);text-align:left;border-bottom:2px solid var(--g300)">${right.id}</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-compare')">닫기</button>
+    </div>`;
+  let cmpModal = document.getElementById('modal-compare');
+  if(!cmpModal){
+    cmpModal = document.createElement('div');
+    cmpModal.id = 'modal-compare';
+    cmpModal.className = 'modal-ov';
+    cmpModal.innerHTML = '<div class="modal" style="max-width:780px"></div>';
+    document.body.appendChild(cmpModal);
+    cmpModal.addEventListener('click', e => { if(e.target===cmpModal) closeModal('modal-compare'); });
+  }
+  cmpModal.querySelector('.modal').innerHTML = html;
+  openModal('modal-compare');
+}
+
+function openAppDetail(id){
+  const a=applications.find(x=>x.id===id); if(!a) return;
+  document.getElementById('m-app-title').textContent=a.company;
+  document.getElementById('m-app-sub').textContent=`${a.id} · 접수일시: ${a.date}`;
+  const eqItems=(a.equipment||[]).map(eid=>{const e=equipment.find(x=>x.id===eid);return e?`<span class="eq-pill"><svg class="ic-sm"><use href="#i-package"/></svg> ${e.name}<span style="font-family:'JetBrains Mono',monospace;font-size:10px;margin-left:4px;opacity:.7">${e.price.toLocaleString('ko-KR')}원</span></span>`:''}).join('');
+  const total=(a.equipment||[]).reduce((s,eid)=>{const e=equipment.find(x=>x.id===eid);return s+(e?e.price:0);},0);
+  document.getElementById('m-app-body').innerHTML=`
+    <div style="margin-bottom:16px">${statusBadge(a.status)}</div>
+    <div style="font-size:12px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">기업 정보</div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="di-label">기업명</div><div class="di-value">${a.company||'-'}</div></div>
+      <div class="detail-item"><div class="di-label">사업자등록번호</div><div class="di-value">${a.bizno||'-'}</div></div>
+      <div class="detail-item"><div class="di-label">대표자명</div><div class="di-value">${a.ceo||'-'}</div></div>
+      <div class="detail-item"><div class="di-label">담당자</div><div class="di-value">${a.manager||'-'}</div></div>
+      <div class="detail-item"><div class="di-label">휴대폰</div><div class="di-value">${a.phone||'-'}</div></div>
+      <div class="detail-item"><div class="di-label">이메일</div><div class="di-value">${a.email||'-'}</div></div>
+      <div class="detail-item detail-full"><div class="di-label">사업장 주소</div><div class="di-value">${a.address||a.addr||'-'}</div></div>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;margin-top:16px">제품 및 공정 정보</div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="di-label">생산 제품</div><div class="di-value">${a.pname||'-'}</div></div>
+      <div class="detail-item"><div class="di-label">제품 물성</div><div class="di-value">${a.texture||'-'}</div></div>
+      <div class="detail-item"><div class="di-label">포장 형태</div><div class="di-value">${(a.pkgtypes||[]).join(', ')||'-'}</div></div>
+      <div class="detail-item"><div class="di-label">목표 생산속도</div><div class="di-value">분당 ${a.speed||'-'}개${a.qty?` · 일 목표 ${a.qty}개`:''}</div></div>
+      <div class="detail-item detail-full"><div class="di-label">개선 희망 공정</div><div class="di-value">${(a.processes||[]).join(' · ')||'-'}</div></div>
+      ${a.problem_type?`<div class="detail-item"><div class="di-label">도입 목적</div><div class="di-value">${a.problem_type==='구형장비교체'?'구형 장비 교체':'신규 도입 필요'}</div></div>`:''}
+      ${(a.problem_points&&a.problem_points.length)?`<div class="detail-item detail-full"><div class="di-label">공정 문제점</div><div class="di-value">${a.problem_points.join(' · ')}</div></div>`:''}
+      ${(a.electric&&a.electric.length)?`<div class="detail-item"><div class="di-label">전기 사용</div><div class="di-value">${a.electric.join(', ')}</div></div>`:''}
+      ${a.air_yn?`<div class="detail-item"><div class="di-label">공압 설치</div><div class="di-value">${a.air_yn}${a.air_flow?' · '+a.air_flow:''}</div></div>`:''}
+      ${(a.space_w&&a.space_h)?`<div class="detail-item"><div class="di-label">설치 공간</div><div class="di-value">${a.space_w}m × ${a.space_h}m = ${(parseFloat(a.space_w)*parseFloat(a.space_h)).toFixed(1)}㎡</div></div>`:''}
+      ${a.memo?`<div class="detail-item detail-full"><div class="di-label">추가 요청</div><div class="di-value">${a.memo}</div></div>`:''}
+    </div>
+    ${(a.product_photos&&a.product_photos.length)?`
+    <div style="font-size:12px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.8px;margin:16px 0 10px">제품 사진</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${a.product_photos.map((p,i)=>`<img class="m-app-photo" data-original="${p}" src="${p}" referrerpolicy="no-referrer" loading="lazy" onerror="_appPhotoErr(this)" onclick="_appPhotoOpen(this)" style="width:140px;height:100px;object-fit:cover;border-radius:8px;border:1px solid var(--g200);background:#f1f5f9;cursor:pointer" alt="제품 사진 ${i+1}"/>`).join('')}</div>`:''}
+    ${(a.space_photos&&a.space_photos.length)?`
+    <div style="font-size:12px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.8px;margin:16px 0 10px">현장 사진</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${a.space_photos.map((p,i)=>`<img class="m-app-photo" data-original="${p}" src="${p}" referrerpolicy="no-referrer" loading="lazy" onerror="_appPhotoErr(this)" onclick="_appPhotoOpen(this)" style="width:140px;height:100px;object-fit:cover;border-radius:8px;border:1px solid var(--g200);background:#f1f5f9;cursor:pointer" alt="현장 사진 ${i+1}"/>`).join('')}</div>`:''}
+    <div style="font-size:12px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.8px;margin:16px 0 10px">선택 장비</div>
+    <div style="margin-bottom:12px">${eqItems||'<span style="color:var(--g400);font-size:14px">장비 미선택</span>'}</div>
+    <div style="background:var(--g50);border-radius:var(--r-sm);padding:14px 18px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:14px;color:var(--g600);font-weight:600">총 예상 금액 (VAT 별도)</span>
+      <span class="price-text" style="font-size:17px">${total.toLocaleString('ko-KR')}원</span>
+    </div>`;
+  document.getElementById('m-app-footer').innerHTML=`<button class="btn btn-outline" onclick="closeModal('modal-app')">닫기</button><button class="btn btn-primary" onclick="closeModal('modal-app');openQuoteModal('${id}')"><svg class="ic-sm"><use href="#i-document"/></svg> 견적서 작성</button>`;
+  openModal('modal-app');
+}
+
+// 신청 상세 모달 사진 — onerror fallback: drive thumbnail 로드 실패 시 GAS 경유 base64 로 1회 재시도
+async function _appPhotoErr(img){
+  if(img.dataset.fallbackTried) return;       // 무한 루프 방지
+  img.dataset.fallbackTried = '1';
+  const original = img.dataset.original || '';
+  if(!original){ _appPhotoFail(img, original); return; }
+  try {
+    const resolved = await resolvePhoto(original);
+    if(resolved){ img.src = resolved; }
+    else { _appPhotoFail(img, original); }
+  } catch(e){ _appPhotoFail(img, original); }
+}
+function _appPhotoFail(img, original){
+  img.style.background = '#fee2e2';
+  img.alt = '사진 불러오기 실패';
+  img.title = '사진을 불러오지 못했습니다 — 클릭하여 원본 새 탭 열기';
+  // src 를 placeholder 로 (broken icon 대신 빨강 빈 박스)
+  img.src = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E";
+  img.dataset.failed = '1';
+}
+function _appPhotoOpen(img){
+  // base64 로 교체된 경우 그대로 새 탭, 실패한 경우 원본 URL 열기, 정상이면 현재 src 열기
+  const url = (img.dataset.failed ? img.dataset.original : (img.src || img.dataset.original)) || '';
+  if(url) window.open(url, '_blank');
+}
+
+// ═══════════════════════════════════════════
+// PRODUCTS
+// ═══════════════════════════════════════════
+function filterProdCat(cat,el){ prodCat=cat; document.querySelectorAll('#prod-tabs .tab-item').forEach(t=>t.classList.remove('active')); if(el) el.classList.add('active'); renderProds(); }
+function filterProds(q){ prodQ=q; renderProds(); }
+function filterProdStatus(v){ prodSt=v; renderProds(); }
+
+function renderProds(){
+  let data=equipment.filter(p=>{
+    const mc=prodCat==='전체'||p.category===prodCat;
+    const mq=!prodQ||p.name.includes(prodQ)||p.model.includes(prodQ);
+    const ms=!prodSt||p.status===prodSt;
+    return mc&&mq&&ms;
+  });
+  document.getElementById('prod-tbody').innerHTML=data.length?data.map(p=>{
+    const photoCount=(p.photos||[]).filter(x=>x).length;
+    return `<tr onclick="openProdDetail(${p.id})" style="cursor:pointer">
+      <td><span class="mono" style="color:var(--g400)">${p.id}</span></td>
+      <td><span class="fw">${p.name}</span></td>
+      <td><span class="mono">${p.model}</span></td>
+      <td><span class="badge b-new" style="font-size:11px">${p.category}</span></td>
+      <td><span class="price-text">${p.price.toLocaleString('ko-KR')}원</span></td>
+      <td style="text-align:center">${photoCount>0?`<span style="font-size:13px;color:var(--accent);font-weight:600;display:inline-flex;align-items:center;gap:4px"><svg class="ic-sm"><use href="#i-camera"/></svg> ${photoCount}장</span>`:`<span style="font-size:12px;color:var(--g400)">미등록</span>`}</td>
+      <td>${p.status==='active'?'<span class="badge b-active">● 활성</span>':'<span class="badge b-inactive">○ 비활성</span>'}</td>
+      <td onclick="event.stopPropagation()" style="white-space:nowrap"><button class="btn btn-sm btn-outline" onclick="openEditProd(${p.id})"><svg class="ic-sm"><use href="#i-edit"/></svg> 수정</button></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="8"><div class="empty"><svg class="empty-icon" style="width:42px;height:42px;color:var(--g300)"><use href="#i-package"/></svg><div class="empty-txt">조건에 맞는 물품이 없습니다.</div></div></td></tr>`;
+}
+
+// 공급 물품 상세 모달 — 행 클릭 시 호출. 사진·사양·매칭 태그 등 한눈에 표시
+function openProdDetail(id){
+  const p = equipment.find(x => x.id === id); if(!p) return;
+  const photos     = (p.photos||[]).filter(Boolean);
+  const photosPkg  = (p.photos_pkg||[]).filter(Boolean);
+  const specDefs = [
+    ['생산속도',          p.spec_speed],
+    ['소비전력',          p.spec_power],
+    ['포장재 종류',       p.spec_packing],
+    ['외형 치수',         p.spec_dimension],
+    ['장비 중량',         p.spec_weight],
+    ['공압 조건',         p.spec_air],
+    ['전원 사양',         p.spec_voltage]
+  ];
+  const specRows = specDefs.filter(([,v]) => v).map(([k,v]) => `
+    <div class="detail-item"><div class="di-label">${k}</div><div class="di-value">${v}</div></div>`).join('');
+  const photoStrip = (label, arr) => arr.length ? `
+    <div style="font-size:12px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.8px;margin:16px 0 10px">${label} (${arr.length})</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${arr.map((u,i)=>`<img class="m-pd-photo" data-original="${u}" src="${u}" referrerpolicy="no-referrer" loading="lazy" onerror="_appPhotoErr(this)" onclick="_appPhotoOpen(this)" alt="${label} ${i+1}" style="width:140px;height:100px;object-fit:cover;border-radius:8px;border:1px solid var(--g200);background:#f1f5f9;cursor:pointer"/>`).join('')}
+    </div>` : '';
+  document.getElementById('m-pd-title').textContent = p.name || '물품 상세';
+  document.getElementById('m-pd-sub').textContent = `${p.model||'모델 미입력'} · ${p.category||'-'} · ID ${p.id}`;
+  document.getElementById('m-pd-body').innerHTML = `
+    <div style="margin-bottom:16px">
+      ${p.status==='active'?'<span class="badge b-active">● 활성</span>':'<span class="badge b-inactive">○ 비활성</span>'}
+      <span class="badge b-new" style="margin-left:6px;font-size:11px">${p.category||'-'}</span>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">기본 정보</div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="di-label">물품명</div><div class="di-value">${p.name||'-'}</div></div>
+      <div class="detail-item"><div class="di-label">모델명</div><div class="di-value"><span class="mono">${p.model||'-'}</span></div></div>
+      <div class="detail-item"><div class="di-label">납품 예정 가격</div><div class="di-value"><span class="price-text" style="font-size:15px">${(p.price||0).toLocaleString('ko-KR')}원</span></div></div>
+      <div class="detail-item"><div class="di-label">상태</div><div class="di-value">${p.status==='active'?'활성':'비활성'}</div></div>
+      ${p.desc?`<div class="detail-item detail-full"><div class="di-label">설명</div><div class="di-value" style="white-space:pre-line;line-height:1.6">${p.desc}</div></div>`:''}
+    </div>
+    ${specRows ? `
+    <div style="font-size:12px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.8px;margin:18px 0 10px">사양 (Specifications)</div>
+    <div class="detail-grid">${specRows}</div>` : ''}
+    ${(p.tag_texture||p.tag_pkg) ? `
+    <div style="font-size:12px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.8px;margin:18px 0 10px">매칭 태그</div>
+    <div class="detail-grid">
+      ${p.tag_texture?`<div class="detail-item"><div class="di-label">제품 물성 태그</div><div class="di-value">${p.tag_texture}</div></div>`:''}
+      ${p.tag_pkg?`<div class="detail-item"><div class="di-label">포장 형태 태그</div><div class="di-value">${p.tag_pkg}</div></div>`:''}
+    </div>` : ''}
+    ${photoStrip('장비 사진', photos)}
+    ${photoStrip('포장 사진', photosPkg)}`;
+  document.getElementById('m-pd-footer').innerHTML = `
+    <button class="btn btn-outline" onclick="closeModal('modal-prod-detail')">닫기</button>
+    <button class="btn btn-primary" onclick="closeModal('modal-prod-detail');openEditProd(${p.id})"><svg class="ic-sm"><use href="#i-edit"/></svg> 수정</button>`;
+  openModal('modal-prod-detail');
+}
+
+function openEditProd(id){
+  const p=id?equipment.find(x=>x.id===id):null;
+  editProdId=id||null;
+  document.getElementById('m-prod-title').textContent=id?'물품 수정':'물품 추가';
+  document.getElementById('m-prod-sub').textContent=p?`${p.model} · 현재가 ${p.price.toLocaleString('ko-KR')}원`:'새 물품을 등록합니다.';
+  document.getElementById('p-name').value=p?.name||'';
+  document.getElementById('p-model').value=p?.model||'';
+  document.getElementById('p-price').value=p?.price||'';
+  document.getElementById('p-cat').value=p?.category||'통합';
+  document.getElementById('p-desc').value=p?.desc||'';
+  document.getElementById('p-status').value=p?.status||'active';
+  document.getElementById('p-tag-texture').value=p?.tag_texture||'';
+  document.getElementById('p-tag-pkg').value=p?.tag_pkg||'';
+  document.getElementById('p-tag-process').value=p?.tag_process||'';
+  document.getElementById('p-tag-product').value=p?.tag_product||'';
+  document.getElementById('p-tag-feature').value=p?.tag_feature||'';
+  document.getElementById('p-tag-space').value=p?.tag_space||'';
+  document.getElementById('p-tag-electric').value=p?.tag_electric||'';
+  document.getElementById('p-tag-air').value=p?.tag_air||'';
+  document.getElementById('p-tag-keyword').value=p?.tag_keyword||'';
+  document.getElementById('p-tags').value=p?.tags||'';
+  // 스펙 — 단위 제거 후 숫자/값만 개별 필드에 로드
+  document.getElementById('p-spec-speed-val').value=(p?.spec_speed||'').replace(/\s*bag\/min\s*$/i,'');
+  document.getElementById('p-spec-power-val').value=(p?.spec_power||'').replace(/\s*kW\s*$/i,'');
+  document.getElementById('p-spec-packing').value=p?.spec_packing||'';
+  const _dm=(p?.spec_dimension||'').match(/W(\d+)\s*[×x]\s*D(\d+)\s*[×x]\s*H(\d+)/i);
+  document.getElementById('p-spec-dim-w').value=_dm?_dm[1]:'';
+  document.getElementById('p-spec-dim-d').value=_dm?_dm[2]:'';
+  document.getElementById('p-spec-dim-h').value=_dm?_dm[3]:'';
+  document.getElementById('p-spec-weight-val').value=(p?.spec_weight||'').replace(/\s*kg\s*$/i,'');
+  const _am=(p?.spec_air||'').match(/([\d~.\s]+?)\s*kgf\/cm[²2](?:[,\s]+([\d~.]+)\s*L\/min)?/i);
+  document.getElementById('p-spec-air-p').value=_am?_am[1].trim():'';
+  document.getElementById('p-spec-air-f').value=_am&&_am[2]?_am[2].trim():'';
+  const _vm=(p?.spec_voltage||'').match(/AC\s*(\d+)\s*V\s*(단상|3상)?\s*(\d+)?\s*Hz/i);
+  document.getElementById('p-spec-volt-v').value=_vm?_vm[1]:'';
+  if(_vm&&_vm[2]) document.getElementById('p-spec-volt-phase').value=_vm[2];
+  document.getElementById('p-spec-volt-freq').value=_vm&&_vm[3]?_vm[3]:'60';
+  function buildPhotoGrid(gridEl, urls){
+    gridEl.innerHTML='';
+    (urls||[]).forEach(src=>{
+      if(!src) return;
+      const d=document.createElement('div'); d.className='photo-th';
+      d.innerHTML=`<img src="${src}"/><div class="photo-del" onclick="this.parentElement.remove()">✕</div>`;
+      gridEl.appendChild(d);
+    });
+  }
+  const grid=document.getElementById('p-photos');
+  buildPhotoGrid(grid, p?.photos||[]);
+  const addBtn=document.createElement('div'); addBtn.className='photo-th add-btn'; addBtn.textContent='+'; addBtn.onclick=()=>document.getElementById('p-photo-inp').click();
+  grid.appendChild(addBtn);
+
+  const gridPkg=document.getElementById('p-photos-pkg');
+  buildPhotoGrid(gridPkg, p?.photos_pkg||[]);
+  const addBtnPkg=document.createElement('div'); addBtnPkg.className='photo-th add-btn'; addBtnPkg.textContent='+'; addBtnPkg.onclick=()=>document.getElementById('p-photo-pkg-inp').click();
+  gridPkg.appendChild(addBtnPkg);
+  // Load videos
+  const videosEl=document.getElementById('p-videos');
+  videosEl.innerHTML='';
+  (p?.videos||[]).forEach(url=>addVideoInput(url));
+  openModal('modal-prod');
+}
+// resolvePhoto / compressImage 는 common.js 가 정본 (P1-2 통합)
+
+function addProdPhoto(inp,gridId,maxCount){
+  if(!inp.files.length) return;
+  const gId=gridId||'p-photos';
+  const max=maxCount||4;
+  const grid=document.getElementById(gId);
+  if(!grid) return;
+  const addBtn=grid.querySelector('.add-btn');
+  const current=grid.querySelectorAll('.photo-th:not(.add-btn)').length;
+  [...inp.files].slice(0,max-current).forEach(f=>{
+    const reader=new FileReader();
+    reader.onload=async e=>{
+      const compressed=await compressImage(e.target.result);
+      const d=document.createElement('div'); d.className='photo-th';
+      d.innerHTML=`<img src="${compressed}"/><div class="photo-del" onclick="this.parentElement.remove()">✕</div>`;
+      grid.insertBefore(d,addBtn);
+    };
+    reader.readAsDataURL(f);
+  });
+  inp.value='';
+}
+
+function addVideoInput(url){
+  const container=document.getElementById('p-videos'); if(!container) return;
+  if(container.querySelectorAll('.video-item').length>=3){showToast('영상은 최대 3개까지 추가할 수 있습니다.');return;}
+  const vid=getYouTubeId(url||'');
+  const thumbSrc=vid?`https://img.youtube.com/vi/${vid}/mqdefault.jpg`:'';
+  const div=document.createElement('div'); div.className='video-item';
+  div.innerHTML=`<img class="video-thumb" src="${thumbSrc}" style="${thumbSrc?'':'opacity:0'}" onerror="this.style.opacity=0"/><input class="video-inp" type="url" value="${url||''}" placeholder="유튜브 영상 URL (대원팩 채널)" oninput="previewVideo(this)"/><button class="btn btn-xs btn-danger" onclick="this.parentElement.remove()" style="flex-shrink:0">✕</button>`;
+  container.appendChild(div);
+}
+
+function previewVideo(inp){
+  const vid=getYouTubeId(inp.value);
+  const img=inp.parentElement.querySelector('.video-thumb');
+  if(!img) return;
+  if(vid){ img.src=`https://img.youtube.com/vi/${vid}/mqdefault.jpg`; img.style.opacity='1'; }
+  else { img.src=''; img.style.opacity='0'; }
+}
+
+async function saveProd(){
+  const name=document.getElementById('p-name').value.trim();
+  const model=document.getElementById('p-model').value.trim();
+  const price=parseInt(document.getElementById('p-price').value)||0;
+  const cat=document.getElementById('p-cat').value;
+  const desc=document.getElementById('p-desc').value.trim();
+  const status=document.getElementById('p-status').value;
+  const tag_texture=document.getElementById('p-tag-texture').value.trim();
+  const tag_pkg=document.getElementById('p-tag-pkg').value.trim();
+  const tag_process=document.getElementById('p-tag-process').value.trim();
+  const tag_product=document.getElementById('p-tag-product').value.trim();
+  const tag_feature=document.getElementById('p-tag-feature').value.trim();
+  const tag_space=document.getElementById('p-tag-space').value.trim();
+  const tag_electric=document.getElementById('p-tag-electric').value.trim();
+  const tag_air=document.getElementById('p-tag-air').value.trim();
+  const tag_keyword=document.getElementById('p-tag-keyword').value.trim();
+  const tags=document.getElementById('p-tags').value.trim();
+  const photoEls=[...document.getElementById('p-photos').querySelectorAll('.photo-th:not(.add-btn) img')];
+  let photos=photoEls.map(img=>img.src).filter(s=>s&&!s.startsWith('data:,'));
+  const pkgEls=[...document.getElementById('p-photos-pkg').querySelectorAll('.photo-th:not(.add-btn) img')];
+  let photos_pkg=pkgEls.map(img=>img.src).filter(s=>s&&!s.startsWith('data:,'));
+  const videoEls=[...document.getElementById('p-videos').querySelectorAll('.video-inp')];
+  const videos=videoEls.map(inp=>inp.value.trim()).filter(v=>v&&getYouTubeId(v));
+  if(!name){ alert('물품명을 입력해 주세요.'); return; }
+
+  // base64 사진을 Drive에 업로드 (새로 추가된 사진만, 기존 URL은 유지)
+  if(API_ENABLED){
+    const hasnew=photos.some(p=>p.startsWith('data:'))||photos_pkg.some(p=>p.startsWith('data:'));
+    if(hasnew){
+      showApiLoading('장비 사진을 업로드하는 중...');
+      try{
+        photos=await apiUploadPhotos(photos, `eq_${name}`, {type:'equipment',eqName:name});
+        photos_pkg=await apiUploadPhotos(photos_pkg, `pkg_${name}`, {type:'pkg',eqName:name});
+      }catch(e){ console.warn('사진 업로드 실패, base64 유지'); }
+      finally{ hideApiLoading(); }
+    }
+  }
+
+  // 스펙 — 개별 필드 → 단위 포함 문자열 조합
+  const _spd=document.getElementById('p-spec-speed-val').value.trim();
+  const spec_speed=_spd?_spd+' bag/min':'';
+  const _pwr=document.getElementById('p-spec-power-val').value.trim();
+  const spec_power=_pwr?_pwr+' kW':'';
+  const spec_packing=document.getElementById('p-spec-packing').value.trim();
+  const _dw=document.getElementById('p-spec-dim-w').value.trim();
+  const _dd=document.getElementById('p-spec-dim-d').value.trim();
+  const _dh=document.getElementById('p-spec-dim-h').value.trim();
+  const spec_dimension=(_dw||_dd||_dh)?`W${_dw} × D${_dd} × H${_dh} mm`:'';
+  const _wgt=document.getElementById('p-spec-weight-val').value.trim();
+  const spec_weight=_wgt?_wgt+' kg':'';
+  const _ap=document.getElementById('p-spec-air-p').value.trim();
+  const _af=document.getElementById('p-spec-air-f').value.trim();
+  const spec_air=(_ap||_af)?[_ap?_ap+' kgf/cm²':'',_af?_af+' L/min':''].filter(Boolean).join(', '):'';
+  const _vv=document.getElementById('p-spec-volt-v').value.trim();
+  const _vp=document.getElementById('p-spec-volt-phase').value;
+  const _vf=document.getElementById('p-spec-volt-freq').value.trim()||'60';
+  const spec_voltage=_vv?`AC ${_vv}V ${_vp} ${_vf}Hz`:'';
+  const specData={spec_speed,spec_power,spec_packing,spec_dimension,spec_weight,spec_air,spec_voltage};
+  const tagData={tag_texture,tag_pkg,tag_process,tag_product,tag_feature,tag_space,tag_electric,tag_air,tag_keyword,tags};
+  let targetEq;
+  const commonFields={name,model,price,category:cat,desc,status,videos,...tagData,...specData};
+  if(editProdId){
+    const p=equipment.find(x=>x.id===editProdId);
+    if(p){ Object.assign(p,{...commonFields,photos,photos_pkg}); targetEq=p; }
+  } else {
+    const newId=Math.max(...equipment.map(e=>e.id),0)+1;
+    targetEq={id:newId,...commonFields,photos,photos_pkg};
+    equipment.push(targetEq);
+  }
+  closeModal('modal-prod');
+  // P5-G11: editProdId 가 있으면 수정(isNew=false), 없으면 신규(isNew=true)
+  if(targetEq) await syncEq(targetEq, !editProdId); else saveEq();
+  renderProds();
+  showToast('물품 정보가 저장되었습니다. 신청 화면에 즉시 반영됩니다.');
+}
+
+// ═══════════════════════════════════════════
+// QUOTES
+// ═══════════════════════════════════════════
+function filterQuotes(q){qtQ=q;renderQuotes();}
+function filterQuoteStatus(v){qtSt=v;renderQuotes();}
+
+function renderQuotes(){
+  let data=quotes.filter(q=>(!qtQ||q.company.includes(qtQ))&&(!qtSt||q.status===qtSt));
+  const tb=document.getElementById('qt-tbody');
+  if(!data.length){
+    tb.innerHTML=`<tr><td colspan="8"><div class="empty"><svg class="empty-icon" style="width:42px;height:42px;color:var(--g300)"><use href="#i-document"/></svg><div class="empty-txt">견적서가 없습니다.</div></div></td></tr>`;
+  } else {
+    const groups = (typeof groupQuotesByApp === 'function') ? groupQuotesByApp(data) : data.map(q => ({appId:q.appId, latest:q, versions:[q]}));
+    tb.innerHTML = groups.map(g => _renderQuoteRow(g)).join('');
+  }
+  // badge-qt 요소는 제거됨 — 참조 안전망만 남김
+  const _bqt = document.getElementById('badge-qt'); if(_bqt) _bqt.textContent = quotes.filter(q=>q.status==='작성중').length;
+}
+
+function _renderQuoteRow(g){
+  const q = g.latest;
+  const sm={'작성중':'b-draft','발송완료':'b-sent','확정':'b-conf'};
+  const ic={'작성중':'i-edit','발송완료':'i-send','확정':'i-check'};
+  const v = Number(q.version) || 1;
+  const verCount = g.versions.length;
+  return `<tr onclick="openQuoteDetail('${q.id}')" style="cursor:pointer">
+    <td><span class="mono">${q.id}</span>${v>1 ? ` <span class="badge b-mod" style="font-size:10px;margin-left:4px">v${v}</span>` : ` <span class="badge b-new" style="font-size:10px;margin-left:4px">v1</span>`}</td>
+    <td><span class="fw">${q.company}</span></td>
+    <td><span class="mono" style="font-size:11px">${q.appId||'-'}</span></td>
+    <td><span class="price-text">${(q.total||0).toLocaleString('ko-KR')}원</span></td>
+    <td style="text-align:center">${q.eqCount||0}개</td>
+    <td><span class="badge ${sm[q.status]}"><svg class="ic-sm"><use href="#${ic[q.status]||'i-edit'}"/></svg> ${q.status}</span>${q.pdfUrl && !q.equipPdfUrl ? `<span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;margin-left:4px;font-size:10px" title="장비사양서 PDF 없음 — 장비사양서를 발급하면 메일이 자동 발송됩니다">⚠ 메일대기</span>` : ''}</td>
+    <td><span class="mono" style="font-size:11px">${q.date}</span></td>
+    <td onclick="event.stopPropagation()" style="white-space:nowrap">
+      <button class="btn btn-sm btn-outline" onclick="openQuoteModal('${q.appId}','${q.id}')" title="견적서 수정 — 저장 시 v${v+1} 으로 재발급"><svg class="ic-sm"><use href="#i-edit"/></svg> 수정</button>
+      <button class="btn btn-sm btn-outline" style="margin-left:4px" onclick="openQuoteVersionsModal('${q.appId}')" title="${verCount}개 버전 — 각 버전의 견적·장비 PDF 다운로드"><svg class="ic-sm"><use href="#i-clock"/></svg> 버전 (${verCount})</button>
+    </td>
+  </tr>`;
+}
+
+// 견적서 상세 모달 — 행 클릭 시 호출. 항목·옵션·메모 등 한눈에 표시
+function openQuoteDetail(qtId){
+  const q = quotes.find(x => x.id === qtId); if(!q) return;
+  const a = applications.find(x => x.id === q.appId);
+  const v = Number(q.version) || 1;
+  const sm = {'작성중':'b-draft','발송완료':'b-sent','확정':'b-conf'};
+  const itemsHtml = (q.items||[]).map(it => `
+    <tr>
+      <td style="padding:8px 10px;border-bottom:1px solid var(--g100)">${it.name}${it.model&&it.model!=='-'?`<div style="font-size:11px;color:var(--g500);margin-top:2px">${it.model}</div>`:''}</td>
+      <td style="padding:8px 10px;text-align:center;border-bottom:1px solid var(--g100);font-family:'JetBrains Mono',monospace">${it.qty||1}</td>
+      <td style="padding:8px 10px;text-align:center;border-bottom:1px solid var(--g100);font-size:12px;color:var(--g500)">${it.unit||'SET'}</td>
+      <td style="padding:8px 10px;text-align:right;border-bottom:1px solid var(--g100);font-family:'JetBrains Mono',monospace;font-weight:700">${((it.qty||1)*(it.price||0)).toLocaleString('ko-KR')}원</td>
+    </tr>`).join('');
+  const opts = Array.isArray(q.options) ? q.options : [];
+  const optsHtml = opts.length ? opts.map(op => `
+    <tr>
+      <td style="padding:8px 10px;border-bottom:1px solid var(--g100)"><span style="font-size:10.5px;color:var(--g500);font-weight:700;margin-right:5px">[옵션]</span>${op.name||'-'}</td>
+      <td style="padding:8px 10px;text-align:center;border-bottom:1px solid var(--g100);font-family:'JetBrains Mono',monospace">${op.qty||0}</td>
+      <td style="padding:8px 10px;text-align:center;border-bottom:1px solid var(--g100);font-size:12px;color:var(--g500)">SET</td>
+      <td style="padding:8px 10px;text-align:right;border-bottom:1px solid var(--g100);font-family:'JetBrains Mono',monospace;font-weight:700">${(op.price||0).toLocaleString('ko-KR')}원</td>
+    </tr>`).join('') : '';
+  document.getElementById('m-qd-title').textContent = `${q.company} — 견적서 상세`;
+  document.getElementById('m-qd-sub').textContent = `${q.id} · v${v} · ${q.date||''}`;
+  document.getElementById('m-qd-body').innerHTML = `
+    <div style="margin-bottom:16px">
+      <span class="badge ${sm[q.status]||'b-draft'}" style="margin-right:6px">${q.status||'-'}</span>
+      ${v>1 ? `<span class="badge b-mod">v${v} (재발급)</span>` : '<span class="badge b-new">v1 (최초 발급)</span>'}
+      ${q.isLatest==='1' || q.isLatest===true ? '<span class="badge b-conf" style="margin-left:6px">최신</span>' : ''}
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">기본 정보</div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="di-label">업체명</div><div class="di-value">${q.company||'-'}</div></div>
+      <div class="detail-item"><div class="di-label">접수번호</div><div class="di-value"><span class="mono" style="font-size:13px">${q.appId||'-'}</span></div></div>
+      <div class="detail-item"><div class="di-label">사업자등록번호</div><div class="di-value">${a?.bizno||'-'}</div></div>
+      <div class="detail-item"><div class="di-label">담당자</div><div class="di-value">${a?.manager||'-'} ${a?.phone?` · ${a.phone}`:''}</div></div>
+      <div class="detail-item"><div class="di-label">공정</div><div class="di-value">${q.process||'-'}</div></div>
+      <div class="detail-item"><div class="di-label">버전 / 발급일</div><div class="di-value">v${v} · ${q.date||'-'}</div></div>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.8px;margin:18px 0 10px">견적 항목 (${(q.items||[]).length}개)</div>
+    <table style="width:100%;border-collapse:collapse;border:1px solid var(--g200);border-radius:6px;overflow:hidden">
+      <thead><tr style="background:var(--g50)"><th style="padding:9px 10px;text-align:left;font-size:11px;color:var(--g600)">품명</th><th style="padding:9px 10px;text-align:center;font-size:11px;color:var(--g600);width:60px">수량</th><th style="padding:9px 10px;text-align:center;font-size:11px;color:var(--g600);width:60px">단위</th><th style="padding:9px 10px;text-align:right;font-size:11px;color:var(--g600);width:130px">합계</th></tr></thead>
+      <tbody>${itemsHtml||'<tr><td colspan="4" style="padding:14px;text-align:center;color:var(--g400)">항목 없음</td></tr>'}${optsHtml}</tbody>
+    </table>
+    ${opts.length ? `<div style="margin-top:6px;font-size:11px;color:var(--g500)">옵션 ${opts.length}개 포함 — 옵션 가격은 입력값 그대로 합산</div>` : ''}
+    <div style="background:var(--g50);border-radius:var(--r-sm);padding:14px 18px;margin-top:14px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:14px;font-weight:700;color:var(--g700)">합계 금액 (VAT 별도)</span>
+      <span class="price-text" style="font-size:18px">${(q.total||0).toLocaleString('ko-KR')}원</span>
+    </div>
+    ${q.memo ? `<div style="margin-top:14px;padding:12px 14px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font-size:13px;color:#78350f;line-height:1.6"><div style="font-size:11px;font-weight:700;color:#92400e;margin-bottom:4px;letter-spacing:.4px">비고 / 특이사항</div>${q.memo.replace(/\n/g,'<br>')}</div>` : ''}
+    <div style="margin-top:14px;display:flex;gap:12px;font-size:12px;color:var(--g500)">
+      <div>견적서 PDF: ${q.pdfUrl ? `<a href="${q.pdfUrl}" target="_blank" style="color:var(--primary);font-weight:600;text-decoration:none">Drive에서 보기 ↗</a>` : '<span style="color:var(--g400)">미발급</span>'}</div>
+      <div style="color:var(--g300)">|</div>
+      <div>장비 사양서 PDF: ${q.equipPdfUrl ? `<a href="${q.equipPdfUrl}" target="_blank" style="color:var(--primary);font-weight:600;text-decoration:none">Drive에서 보기 ↗</a>` : '<span style="color:var(--g400)">미발급</span>'}</div>
+    </div>`;
+  document.getElementById('m-qd-footer').innerHTML = `
+    <button class="btn btn-outline" onclick="closeModal('modal-qt-detail')">닫기</button>
+    <button class="btn btn-primary" onclick="closeModal('modal-qt-detail');openQuoteVersionsModal('${q.appId}')"><svg class="ic-sm"><use href="#i-clock"/></svg> 버전 히스토리</button>
+    <button class="btn btn-success" onclick="closeModal('modal-qt-detail');openQuoteModal('${q.appId}','${q.id}')"><svg class="ic-sm"><use href="#i-edit"/></svg> 수정</button>`;
+  openModal('modal-qt-detail');
+}
+
+// 견적 버전 히스토리 모달 — Drive 업로드 진행 중인 PDF 자동 갱신 지원
+let _openVersionsModalAppId = null;
+let _pendingPdfUploads = new Set(); // 'quote' or 'equip' 별 in-flight 업로드
+function _markPdfUploading(qtId, kind){ _pendingPdfUploads.add(qtId+'|'+kind); _refreshVersionsModalIfOpen(); }
+function _markPdfUploaded(qtId, kind){ _pendingPdfUploads.delete(qtId+'|'+kind); _refreshVersionsModalIfOpen(); }
+function _refreshVersionsModalIfOpen(){
+  if(_openVersionsModalAppId) openQuoteVersionsModal(_openVersionsModalAppId);
+}
+
+function openQuoteVersionsModal(appId){
+  _openVersionsModalAppId = appId;
+  const versions = quotes.filter(q => q.appId === appId).sort((a,b) => (Number(b.version)||0) - (Number(a.version)||0));
+  if(!versions.length){ _openVersionsModalAppId = null; return; }
+  const company = versions[0].company;
+
+  const html = `
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title">견적서 버전 히스토리</div>
+        <div class="modal-sub">${company} · ${appId} · 총 ${versions.length}개 버전</div>
+      </div>
+      <button class="modal-close" onclick="closeQuoteVersionsModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <table style="width:100%;border-collapse:collapse">
+        <thead>
+          <tr>
+            <th style="padding:8px;font-size:11px;color:var(--g500);text-align:left;border-bottom:2px solid var(--g300)">버전</th>
+            <th style="padding:8px;font-size:11px;color:var(--g500);text-align:left;border-bottom:2px solid var(--g300)">견적번호</th>
+            <th style="padding:8px;font-size:11px;color:var(--g500);text-align:right;border-bottom:2px solid var(--g300)">금액</th>
+            <th style="padding:8px;font-size:11px;color:var(--g500);text-align:center;border-bottom:2px solid var(--g300)">상태</th>
+            <th style="padding:8px;font-size:11px;color:var(--g500);text-align:left;border-bottom:2px solid var(--g300)">발급일시</th>
+            <th style="padding:8px;font-size:11px;color:var(--g500);text-align:center;border-bottom:2px solid var(--g300)">PDF</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${versions.map(q => {
+            const isLatest = String(q.isLatest)==='1';
+            return `<tr style="${isLatest?'background:var(--primary-50)':''}">
+              <td style="padding:9px 8px;font-size:13px;font-weight:700;color:${isLatest?'var(--primary)':'var(--g700)'};border-bottom:1px solid var(--g100)">v${q.version||1}${isLatest?' <span class="badge b-new" style="font-size:9px;margin-left:3px">최신</span>':''}</td>
+              <td style="padding:9px 8px;font-family:monospace;font-size:11px;color:var(--g600);border-bottom:1px solid var(--g100)">${q.id}</td>
+              <td style="padding:9px 8px;font-family:monospace;font-size:13px;font-weight:700;color:var(--primary);text-align:right;border-bottom:1px solid var(--g100)">${(q.total||0).toLocaleString('ko-KR')}원</td>
+              <td style="padding:9px 8px;text-align:center;border-bottom:1px solid var(--g100)">${statusBadge(q.status||'작성중').replace('badge','badge').replace('b-new','b-' + (q.status==='확정'?'conf':'draft'))}</td>
+              <td style="padding:9px 8px;font-family:monospace;font-size:11px;color:var(--g500);border-bottom:1px solid var(--g100)">${q.date||'-'}</td>
+              <td style="padding:9px 8px;text-align:center;border-bottom:1px solid var(--g100);white-space:nowrap">
+                ${_pendingPdfUploads.has(q.id+'|quote')
+                  ? '<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--primary);font-weight:600"><span style="display:inline-block;width:10px;height:10px;border:1.5px solid var(--primary);border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite"></span>견적 업로드</span>'
+                  : `<button class="btn btn-sm btn-outline" style="font-size:11px;padding:4px 10px" onclick="genPDF('${q.id}')" title="견적서 PDF 다운로드 + Drive 저장"><svg class="ic-sm"><use href="#i-document"/></svg> 견적${q.pdfUrl?'<svg class="ic-sm" style="color:#10b981;margin-left:3px"><use href="#i-check"/></svg>':''}</button>`}
+                ${_pendingPdfUploads.has(q.id+'|equip')
+                  ? '<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--primary);font-weight:600;margin-left:4px"><span style="display:inline-block;width:10px;height:10px;border:1.5px solid var(--primary);border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite"></span>장비 업로드</span>'
+                  : `<button class="btn btn-sm btn-outline" style="font-size:11px;padding:4px 10px;margin-left:4px" onclick="genEquipPDF('${q.id}')" title="장비 사양서 PDF 다운로드 + Drive 저장"><svg class="ic-sm"><use href="#i-camera"/></svg> 장비${q.equipPdfUrl?'<svg class="ic-sm" style="color:#10b981;margin-left:3px"><use href="#i-check"/></svg>':''}</button>`}
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeQuoteVersionsModal()">닫기</button>
+    </div>`;
+  let m = document.getElementById('modal-qt-versions');
+  if(!m){
+    m = document.createElement('div');
+    m.id = 'modal-qt-versions';
+    m.className = 'modal-ov';
+    m.innerHTML = '<div class="modal" style="max-width:760px"></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', e => { if(e.target===m) closeQuoteVersionsModal(); });
+  }
+  m.querySelector('.modal').innerHTML = html;
+  openModal('modal-qt-versions');
+}
+
+function closeQuoteVersionsModal(){
+  _openVersionsModalAppId = null;
+  closeModal('modal-qt-versions');
+}
+
+async function confirmQuote(id){
+  const q=quotes.find(x=>x.id===id); if(!q) return;
+  q.status='확정';
+  const a=applications.find(x=>x.id===q.appId); if(a) a.status='확정';
+  renderQuotes(); renderApps(); renderDashboard();
+  await Promise.all([syncQt(q,false), a?syncApp(a,false):Promise.resolve()]);
+  showToast('견적이 확정 처리되었습니다. 신청기업에서 PDF 다운로드가 가능합니다.');
+}
+
+function _buildEqOptions(selectedId){
+  const opts=equipment.filter(e=>!e.status||e.status==='active').map(e=>`<option value="${e.id}" data-model="${e.model||''}" data-price="${e.price}" ${String(e.id)===String(selectedId)?'selected':''}>${e.name}${e.model?' ('+e.model+')':''}</option>`).join('');
+  return `<option value="">-- 물품 선택 --</option>${opts}`;
+}
+function _makeQItemRow(eqId,qty){
+  const eq=eqId?equipment.find(e=>String(e.id)===String(eqId)):null;
+  const priceDisp=eq?(eq.price*(qty||1)).toLocaleString('ko-KR')+'원':'-';
+  return `<div class="q-item" style="align-items:center;gap:8px;margin-bottom:8px;display:flex">
+    <select class="fc" style="flex:3;height:40px;font-size:13px" onchange="onQEqChange(this)">${_buildEqOptions(eqId)}</select>
+    <input class="fc q-qty" type="number" value="${qty||1}" min="1" style="flex:0 0 64px;height:40px;font-size:13px;text-align:center" oninput="calcQTotal()"/>
+    <span class="q-price-disp" style="flex:1.2;text-align:right;font-size:13px;font-weight:700;color:var(--g700);font-family:'JetBrains Mono',monospace;white-space:nowrap">${priceDisp}</span>
+    <button class="btn btn-sm btn-danger" onclick="this.closest('.q-item').remove();calcQTotal()">✕</button>
+  </div>`;
+}
+
+function onQEqChange(sel){
+  const row=sel.closest('.q-item');
+  const qty=parseInt(row.querySelector('.q-qty').value)||1;
+  const price=parseInt(sel.options[sel.selectedIndex]?.dataset.price||0)||0;
+  row.querySelector('.q-price-disp').textContent=price?((price*qty).toLocaleString('ko-KR')+'원'):'-';
+  calcQTotal();
+}
+
+function openQuoteModal(appId,qtId){
+  const app=applications.find(a=>a.id===appId);
+  const existQt=qtId?quotes.find(q=>q.id===qtId):null;
+  editQtId=qtId||null;
+  // 진입 컨텍스트에 따라 버튼 라벨 / 모달 타이틀 동적 변경
+  // - 신규(qtId 없음) → '견적서 발급'
+  // - 재발급(qtId 있음) → '견적서 재발급'
+  const isReissue = !!existQt;
+  const confirmLabel = document.getElementById('m-qt-confirm-label');
+  if(confirmLabel) confirmLabel.textContent = isReissue ? '견적서 재발급' : '견적서 발급';
+  document.getElementById('m-qt-title').textContent=app?`${isReissue?'견적서 수정':'견적서 작성'} — ${app.company}`:(isReissue?'견적서 수정':'견적서 작성');
+  document.getElementById('q-company').value=existQt?.company||app?.company||'';
+  document.getElementById('q-receiptno').value=existQt?.appId||appId||'';
+  document.getElementById('q-process').value=existQt?.process||(app?.processes||[]).join('·')||'';
+  document.getElementById('q-memo').value=existQt?.memo||'';
+  const itemsEl=document.getElementById('q-items');
+  itemsEl.innerHTML='';
+  if(existQt?.items&&existQt.items.length){
+    existQt.items.forEach(item=>{
+      // P2-G5: eqId 우선 매칭. 없으면 legacy name/model fallback.
+      const eq=equipment.find(e=>
+        (item.eqId && String(e.id)===String(item.eqId)) ||
+        e.name===item.name ||
+        (item.model && item.model!=='-' && e.model===item.model)
+      );
+      itemsEl.insertAdjacentHTML('beforeend',_makeQItemRow(eq?.id,item.qty));
+    });
+  } else if(app?.equipment?.length){
+    app.equipment.forEach(eid=>itemsEl.insertAdjacentHTML('beforeend',_makeQItemRow(eid,1)));
+  } else {
+    itemsEl.insertAdjacentHTML('beforeend',_makeQItemRow(null,1));
+  }
+  // 옵션(수기) 로드 — 재발급 시 기존 옵션 그대로 채움, 신규는 빈 상태
+  const optionsEl=document.getElementById('q-options');
+  optionsEl.innerHTML='';
+  if(existQt?.options&&existQt.options.length){
+    existQt.options.forEach(opt=>optionsEl.insertAdjacentHTML('beforeend',_makeQOptionRow(opt.name,opt.qty,opt.price)));
+  }
+  calcQTotal();
+  openModal('modal-quote');
+}
+
+function addQItem(){ document.getElementById('q-items').insertAdjacentHTML('beforeend',_makeQItemRow(null,1)); }
+
+// 옵션(수기 입력) — 항목명 / 수량 / 금액. 단위는 항상 SET 자동 적용.
+// 폭은 견적 항목 row(드롭박스 flex:3 + 수량 64px + 합계 flex:1.2)와 동일하게 맞춤
+function _makeQOptionRow(name, qty, price){
+  const _esc = s => String(s||'').replace(/"/g,'&quot;');
+  return `<div class="q-opt" style="align-items:center;gap:8px;margin-bottom:8px;display:flex">
+    <input class="fc q-opt-name" type="text" placeholder="옵션명 (예: 추가 노즐 세트, 운반·설치비)" value="${_esc(name)}" style="flex:3;height:40px;font-size:13px"/>
+    <input class="fc q-opt-qty" type="number" min="0" step="1" value="${qty||1}" style="flex:0 0 64px;height:40px;font-size:13px;text-align:center" oninput="calcQTotal()"/>
+    <input class="fc q-opt-price" type="number" min="0" step="1000" value="${price||0}" placeholder="금액" style="flex:1.2;height:40px;font-size:13px;text-align:right;font-family:'JetBrains Mono',monospace" oninput="calcQTotal()"/>
+    <button class="btn btn-sm btn-danger" onclick="this.closest('.q-opt').remove();calcQTotal()">✕</button>
+  </div>`;
+}
+function addQOption(){ document.getElementById('q-options').insertAdjacentHTML('beforeend',_makeQOptionRow('',1,0)); }
+
+function calcQTotal(){
+  // 1) 견적 항목 합
+  const itemsTotal=[...document.querySelectorAll('#q-items .q-item')].reduce((s,row)=>{
+    const sel=row.querySelector('select');
+    const qty=parseInt(row.querySelector('.q-qty')?.value||1)||1;
+    const price=parseInt(sel?.options[sel.selectedIndex]?.dataset.price||0)||0;
+    row.querySelector('.q-price-disp').textContent=price?((price*qty).toLocaleString('ko-KR')+'원'):'-';
+    return s+price*qty;
+  },0);
+  // 2) 옵션(수기) 합 — 입력한 금액을 그대로 합산 (수량 곱셈 없음)
+  const optsTotal=[...document.querySelectorAll('#q-options .q-opt')].reduce((s,row)=>{
+    const price=parseInt(row.querySelector('.q-opt-price')?.value||0)||0;
+    return s+price;
+  },0);
+  document.getElementById('q-total-disp').textContent=(itemsTotal+optsTotal).toLocaleString('ko-KR')+'원';
+}
+
+function getQData(status){
+  const company=document.getElementById('q-company').value.trim();
+  const appId=document.getElementById('q-receiptno').value.trim();
+  const process=document.getElementById('q-process').value.trim();
+  const memo=document.getElementById('q-memo').value.trim();
+  const rows=[...document.querySelectorAll('#q-items .q-item')];
+  const items=rows.map(row=>{
+    const sel=row.querySelector('select');
+    const eqId=sel?.value;
+    const eq=eqId?equipment.find(e=>String(e.id)===String(eqId)):null;
+    if(!eq) return null;
+    const qty=parseInt(row.querySelector('.q-qty')?.value||1)||1;
+    // P2-G5: eqId 영구 저장 — name/model 매칭에 의존하지 않게.
+    // genPDF·genEquipPDF·openQuoteModal 매칭에서 eqId 우선, name/model 은 legacy fallback
+    return {eqId:eq.id,name:eq.name,model:eq.model||'',qty,unit:'SET',price:eq.price};
+  }).filter(Boolean);
+  // 옵션 — 항목명이 비어있거나 단가/수량이 모두 0인 row 는 제외. 단위는 항상 'SET' 고정
+  const options=[...document.querySelectorAll('#q-options .q-opt')].map(row=>{
+    const name=(row.querySelector('.q-opt-name')?.value||'').trim();
+    const qty=parseInt(row.querySelector('.q-opt-qty')?.value||0)||0;
+    const price=parseInt(row.querySelector('.q-opt-price')?.value||0)||0;
+    if(!name || (qty===0 && price===0)) return null;
+    return {name,qty,price,unit:'SET'};
+  }).filter(Boolean);
+  // 옵션은 입력한 금액을 그대로 합계에 반영 (수량 곱셈 없음)
+  const total=items.reduce((s,i)=>s+i.qty*i.price,0)+options.reduce((s,o)=>s+(o.price||0),0);
+  // 견적서 작성/수정 일시 — 'YYYY-MM-DD HH:MM' (common.js)
+  return{company,appId,process,memo,items,options,total,eqCount:items.length,status,date:nowDateTime()};
+}
+
+async function saveQDraft(){
+  const d=getQData('작성중');
+  if(!d.company){alert('업체명을 입력해 주세요.');return;}
+  let isNew=false,qt;
+  if(editQtId){qt=quotes.find(x=>x.id===editQtId);if(qt) Object.assign(qt,d);}
+  else{const id=_nextQuoteId();qt={id,...d};quotes.push(qt);isNew=true;}
+
+  // 신청서 status 자동 갱신: 신청접수 → 검토중 (담당자가 견적서 작업 시작했음을 신청기업이 조회 시 확인 가능)
+  const app = d.appId ? applications.find(x => x.id === d.appId) : null;
+  const _shouldUpgrade = app && app.status === '신청접수';
+  if(_shouldUpgrade) app.status = '검토중';
+
+  closeModal('modal-quote');
+  renderQuotes();
+  if(_shouldUpgrade){ renderApps(); renderDashboard(); }
+  await Promise.all([
+    syncQt(qt, isNew),
+    _shouldUpgrade ? syncApp(app, false) : Promise.resolve()
+  ]);
+  // P4-G10: 서버가 ID 충돌로 재발급한 경우 editQtId 도 동기화 — 후속 동작의 stale ID 참조 방지
+  if (isNew) editQtId = qt.id;
+  showToast('견적서가 저장되었습니다.' + (_shouldUpgrade ? ' (신청 상태: 검토중)' : ''));
+}
+
+async function sendQuote(){
+  const d=getQData('확정');
+  if(!d.company){alert('업체명을 입력해 주세요.');return;}
+  if(!d.items.length){alert('견적 항목을 1개 이상 선택해 주세요.');return;}
+
+  // 같은 appId 의 기존 견적이 있으면 재발급 (v+1) — 사용자에게 명시 confirm
+  const existing = d.appId ? quotes.filter(q => q.appId === d.appId) : [];
+  const maxV = existing.length ? Math.max(...existing.map(q => Number(q.version)||1)) : 0;
+  const newVersion = maxV + 1;
+  const isReissue = maxV > 0;
+  const actionLabel = isReissue ? `견적서 재발급 (v${newVersion})` : '견적서 발급';
+  const verNote = isReissue ? `\n\n이 신청에 대한 견적이 이미 ${maxV}건 있습니다.\n새 버전 v${newVersion} 으로 발급됩니다 (이전 버전은 보존).` : '';
+  if(!confirm(`${d.company} - ${actionLabel} 진행하시겠습니까?\n확정 처리 후 PDF 가 생성·다운로드되며 Drive 에 저장됩니다.${verNote}`)) return;
+
+  // 모달 즉시 표시 — 이후 syncQt/PDF 생성 동안 사용자가 화면 이동하여 _backgroundRefresh 트리거하는 race 차단
+  showPdfProgress(0, 5, '견적서 저장 중...');
+
+  // PDF 생성 동안 _backgroundRefresh 가 quotes 배열을 교체하지 못하게 잠금
+  // (60초 autopoll·visibilitychange 도 이 플래그로 막힘 — 모달이 못 막는 JS 타이머 경로 방어)
+  // [B] 탭 닫기·새로고침 시 브라우저 확인 다이얼로그 — 모든 PDF+Drive 완료 후 해제
+  const _pdfBeforeUnload = e => { e.preventDefault(); e.returnValue = ''; };
+  _pdfInProgress = true;
+  window.addEventListener('beforeunload', _pdfBeforeUnload);
+  try {
+    // 항상 새 행 생성 — saveQuoteWithVersion 이 자동으로 isLatest 갱신
+    // ID: 로컬 max+1. 서버에도 충돌 가드 있음 (saveQuoteWithVersion 이 확정 ID 응답)
+    const id = _nextQuoteId();
+    const qt = { id, ...d, version: newVersion, isLatest: '1' };
+    // 기존 isLatest 도 클라이언트 상태에서 미리 갱신 (즉시 UI 반영)
+    existing.forEach(q => { q.isLatest = ''; });
+    quotes.push(qt);
+
+    const app=d.appId?applications.find(x=>x.id===d.appId):null;
+    if(app) app.status='확정';
+    closeModal('modal-quote'); renderQuotes(); renderApps(); renderDashboard();
+    // saveQt 가 GAS saveQuoteWithVersion 호출 → 서버에서도 isLatest 정리
+    await Promise.all([syncQt(qt, true), app?syncApp(app,false):Promise.resolve()]);
+    showToast(`${d.company} 견적서 v${newVersion} 확정 — PDF 생성 중...`);
+
+    // 즉시 PDF 생성 (다운로드 + Drive 업로드). 사용자가 별도 [PDF] 버튼을 누를 필요 없음
+    // 견적서 PDF 먼저, 그 다음 장비사양서 PDF
+    // qt 객체를 직접 전달 — genPDF/genEquipPDF 내부의 quotes.find 우회 (race 면역)
+    try {
+      await genPDF(qt);
+    } catch(e) {
+      console.error('[sendQuote] genPDF 실패', e);
+      showToast(`견적서 PDF 발급 실패: ${(e&&e.message)||'알 수 없는 오류'}`,'error');
+      return;  // 견적서 실패 시 장비사양서 시도 안 함
+    }
+    // [A] genEquipPDF 완료(Drive 업로드 포함)까지 대기 후 성공 여부 확인
+    let equipPdfOk = false;
+    try {
+      await genEquipPDF(qt);
+      equipPdfOk = !!qt.equipPdfUrl;
+    } catch(e) {
+      console.error('[sendQuote] genEquipPDF 실패', e);
+    }
+    // [Layer 1] 두 PDF 결과를 요약한 팝업 표시
+    _showSendQuoteResult(qt, equipPdfOk);
+  } finally {
+    window.removeEventListener('beforeunload', _pdfBeforeUnload);
+    _pdfInProgress = false;
+  }
+}
+
+// [Layer 1] 견적서 발급 완료 결과 팝업 — 두 PDF 성공·실패 요약 + 메일 발송 예정 안내
+function _showSendQuoteResult(qt, equipPdfOk) {
+  let el = document.getElementById('pdf-result-modal');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'pdf-result-modal';
+    el.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99998;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);font-family:Pretendard,sans-serif';
+    document.body.appendChild(el);
+  }
+  const quotePdfRow = `<div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f1f5f9">
+    <span style="font-size:20px;flex-shrink:0">✅</span>
+    <div><div style="font-size:13px;font-weight:600;color:#0f172a">견적서 PDF</div><div style="font-size:12px;color:#64748b;margin-top:2px">Drive 저장 완료</div></div>
+  </div>`;
+  const equipRow = equipPdfOk
+    ? `<div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f1f5f9">
+        <span style="font-size:20px;flex-shrink:0">✅</span>
+        <div><div style="font-size:13px;font-weight:600;color:#0f172a">장비사양서 PDF</div><div style="font-size:12px;color:#64748b;margin-top:2px">Drive 저장 완료</div></div>
+      </div>`
+    : `<div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f1f5f9">
+        <span style="font-size:20px;flex-shrink:0">❌</span>
+        <div><div style="font-size:13px;font-weight:600;color:#dc2626">장비사양서 PDF</div><div style="font-size:12px;color:#64748b;margin-top:2px">Drive 저장 실패 — 메일이 자동 발송되지 않습니다</div></div>
+      </div>`;
+  const mailNote = equipPdfOk
+    ? `<div style="margin-top:14px;padding:11px 14px;background:#ecfdf5;border-radius:8px;font-size:13px;color:#065f46;font-weight:500">📬 가이드 메일이 최대 5분 내 자동 발송됩니다</div>`
+    : `<div style="margin-top:14px;padding:11px 14px;background:#fef3c7;border-radius:8px;font-size:13px;color:#92400e;font-weight:500">⚠ 장비사양서 PDF가 없어 메일 발송이 보류됩니다.<br><span style="font-weight:400">아래 버튼으로 재시도하면 자동 발송됩니다.</span></div>`;
+  const footer = equipPdfOk
+    ? `<button onclick="document.getElementById('pdf-result-modal').style.display='none'" style="padding:10px 24px;background:#1d4ed8;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;font-family:inherit">확인</button>`
+    : `<button onclick="document.getElementById('pdf-result-modal').style.display='none'" style="padding:10px 18px;background:#fff;color:#374151;border:1px solid #d1d5db;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;font-family:inherit;margin-right:8px">닫기</button>
+       <button onclick="document.getElementById('pdf-result-modal').style.display='none';genEquipPDF('${qt.id}')" style="padding:10px 18px;background:#d97706;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;font-family:inherit">장비사양서 다시 시도</button>`;
+  el.innerHTML = `
+    <div style="background:#fff;border-radius:14px;padding:28px 32px;min-width:360px;max-width:460px;box-shadow:0 24px 64px rgba(0,0,0,.25)">
+      <div style="font-size:11px;color:#64748b;letter-spacing:2px;font-weight:700;margin-bottom:6px">BPK SMART 2026</div>
+      <div style="font-size:17px;font-weight:700;color:#0f172a;margin-bottom:18px">${qt.company} — v${qt.version||1} 발급 완료</div>
+      ${quotePdfRow}${equipRow}${mailNote}
+      <div style="margin-top:18px;display:flex;justify-content:flex-end">${footer}</div>
+    </div>`;
+  el.style.display = 'flex';
+}
+
+// ═══════════════════════════════════════════
+// PDF
+// ═══════════════════════════════════════════
+async function genPDF(qtOrId){
+  // P1-G3: 다중 PDF 생성 경로 (sendQuote / 버전 모달 PDF 버튼) 간 race 차단
+  // sendQuote 가 이미 게이트 설정한 경우 nested 통과 (_ownsPdfGate=false)
+  const _ownsPdfGate = !_pdfInProgress;
+  if (_ownsPdfGate) _pdfInProgress = true;
+  try {
+  // qt 객체 또는 qtId 문자열 모두 허용. 객체 전달 시 quotes.find race 우회 (sendQuote 경로).
+  const q = (qtOrId && typeof qtOrId === 'object') ? qtOrId : quotes.find(x=>x.id===qtOrId);
+  if(!q) {
+    // silent return 금지 — 모달이 떠 있을 수 있으므로 명시 실패로 surface
+    hidePdfProgress(false, '견적 데이터를 찾을 수 없습니다 — 새로고침 후 다시 시도해주세요');
+    return;
+  }
+  const a=applications.find(x=>x.id===q.appId)||{company:q.company,bizno:'',phone:'',address:''};
+
+  // 견적 항목과 등록 장비 매핑 (스펙 페이지용)
+  const eqInfoList = q.items.map(item => {
+    const found = equipment.find(e =>
+      (item.eqId && String(e.id) === String(item.eqId)) ||
+      e.name === item.name ||
+      (item.model && item.model !== '-' && e.model === item.model)
+    );
+    return found || Object.assign({photos:[],spec_speed:'',spec_power:'',spec_packing:'',
+      spec_dimension:'',spec_weight:'',spec_air:'',spec_voltage:''}, item);
+  });
+
+  let progressActive = true;
+  try {
+    // 단계 1/5: 폰트 준비
+    showPdfProgress(1, 5, 'PDF 폰트 준비 중...');
+    // 1) 폰트 lazy load (첫 호출 시 ~12MB 다운로드, 이후 캐시)
+    await ensurePdfFonts();
+    // 2) 직인 lazy load (단계로 카운트 안 함, 빠름)
+    const jikin = await loadJikin();
+
+    // 단계 2/5: 사진 로딩 — 장비 + 신청 제품 + 신청 설치장소 (모두 한 번에 병렬)
+    // 장비당 등록된 사진을 모두 PDF에 싣는다 — 평탄화하여 batch fetch 후 장비별로 재그룹
+    const eqPhotoUrlsPerEq = eqInfoList.map(eq => (eq.photos || []).filter(Boolean));
+    const flatEqUrls       = eqPhotoUrlsPerEq.flat();
+    const productPhotoUrls = (a.product_photos || []).filter(Boolean);
+    const spacePhotoUrls   = (a.space_photos   || []).filter(Boolean);
+    const totalPhotoCount = flatEqUrls.length + productPhotoUrls.length + spacePhotoUrls.length;
+    showPdfProgress(2, 5, '사진 로딩 중... (' + totalPhotoCount + '장)');
+    const [flatEqPhotos, productPhotos, spacePhotos] = await Promise.all([
+      resolvePhotosBatch(flatEqUrls),
+      resolvePhotosBatch(productPhotoUrls),
+      resolvePhotosBatch(spacePhotoUrls)
+    ]);
+    // 평탄 결과를 장비별 배열로 재조립
+    let _eqIdx = 0;
+    const eqPhotos = eqPhotoUrlsPerEq.map(urls => urls.map(() => flatEqPhotos[_eqIdx++]));
+
+    // 누락 사진 사용자 확인 (모든 장비 사진 + 신청 사진)
+    const missing =
+      flatEqPhotos.filter((p,i)  => flatEqUrls[i]       && !p).length +
+      productPhotos.filter((p,i) => productPhotoUrls[i] && !p).length +
+      spacePhotos.filter((p,i)   => spacePhotoUrls[i]   && !p).length;
+    if (missing > 0) {
+      hidePdfProgress();  // confirm 띄우기 위해 잠시 닫음
+      progressActive = false;
+      const ok = confirm(`사진 ${missing}장이 로드되지 않았습니다.\n해당 자리에 빈 공간이 들어간 채로 PDF를 생성할까요?\n\n[확인] 빈칸 상태로 발행  /  [취소] PDF 생성 중단`);
+      if (!ok) { showToast('PDF 생성을 취소했습니다.','warn'); return; }
+      showPdfProgress(2, 5, '사진 로딩 완료 (' + missing + '장 누락)');
+      progressActive = true;
+    }
+
+    // 단계 3/5: PDF 생성
+    showPdfProgress(3, 5, '견적서 PDF 생성 중...');
+    // jsPDF 직접 그리기 (한자/한글/자간 모두 정확, 화면 노출 없음)
+    //    인자: 견적, 신청, 장비목록, 장비사진, 직인, 신청제품사진, 신청설치사진
+    const pdf = await buildQuotePdf(q, a, eqInfoList, eqPhotos, jikin, productPhotos, spacePhotos);
+
+    // 단계 4/5: 파일 다운로드
+    const fileName = `BPK_견적서_${q.company}_${q.appId||q.id}_v${q.version||1}_${(q.date||'').slice(0,10)}.pdf`;
+    showPdfProgress(4, 5, '파일 다운로드 중...');
+    pdf.save(fileName);
+
+    // 단계 5/5: Drive 백업 (변경 없으면 skip)
+    if (API_ENABLED) {
+      const _hash = quoteHash(q);
+      if (q.pdfUrl && q.pdfHash === _hash) {
+        // 변경 없음 — Drive 재사용
+        hidePdfProgress(true, 'Drive 백업 (이전 PDF 재사용)');
+        progressActive = false;
+      } else {
+        showPdfProgress(5, 5, 'Drive 백업 중...');
+        _markPdfUploading(q.id, 'quote');
+        // Drive 업로드는 동기적으로 진행해서 완료될 때까지 모달 유지
+        // (기존 fire-and-forget IIFE 흐름 변경 — 사용자가 진행 상황 보고싶어함)
+        try {
+          const pdfUri = pdf.output('datauristring');
+          // P3-G7: bizno 동봉 — 동명 회사 disambiguation + IDOR 차단을 위한 폴더 분리
+          const url = await apiUploadPhoto(pdfUri, fileName, {type:'quote', company:q.company, bizno: a.bizno || ''});
+          if (url && url.startsWith('http')) {
+            q.pdfUrl = url; q.pdfHash = _hash;
+            await syncQt(q, false);
+            renderQuotes();
+            hidePdfProgress(true, 'Drive에 저장 완료' + (missing > 0 ? ` (사진 ${missing}장 누락)` : ''));
+            progressActive = false;
+          } else {
+            hidePdfProgress(true, 'PDF 다운로드 완료 (Drive 백업 실패 — 다시 시도해주세요)');
+            progressActive = false;
+          }
+        } catch(e) {
+          console.warn('견적서 Drive 저장 실패', e);
+          hidePdfProgress(true, 'PDF 다운로드 완료 (Drive 백업 실패)');
+          progressActive = false;
+        } finally {
+          _markPdfUploaded(q.id, 'quote');
+        }
+      }
+    } else {
+      // API_ENABLED=false 환경 — PDF 다운로드만 완료
+      hidePdfProgress(true, 'PDF 다운로드 완료');
+      progressActive = false;
+    }
+  } catch(e) {
+    console.error('genPDF 실패', e);
+    if (progressActive) {
+      hidePdfProgress(false, e?.message || '알 수 없는 오류');
+    } else {
+      showToast('PDF 생성 실패: ' + (e?.message || '알 수 없는 오류'), 'error');
+    }
+  }
+  } finally {
+    if (_ownsPdfGate) _pdfInProgress = false;
+  }
+}
+
+// ── 이전 html2canvas 기반 genPDF 는 _legacyGenPdfHtml2Canvas 로 보존 (롤백 비상용) ──
+async function _legacyGenPdfHtml2Canvas(qtId){
+  const q=quotes.find(x=>x.id===qtId); if(!q) return;
+  const a=applications.find(x=>x.id===q.appId)||{company:q.company,bizno:'',phone:'',address:''};
+  const memoExtra=q.memo?`<br>· ${q.memo}`:'';
+  // 직인은 lazy load (P3-3)
+  const jikin = await loadJikin();
+
+  // 견적 항목과 등록 장비 매핑 (스펙 페이지용)
+  const eqInfoList=q.items.map(item=>{
+    const found=equipment.find(e=>
+      (item.eqId&&String(e.id)===String(item.eqId))||
+      e.name===item.name||
+      (item.model&&item.model!=='-'&&e.model===item.model)
+    );
+    return found||Object.assign({photos:[],spec_speed:'',spec_power:'',spec_packing:'',
+      spec_dimension:'',spec_weight:'',spec_air:'',spec_voltage:''},item);
+  });
+
+  // 헬퍼
+  const _td=(s,st='')=>`<td style="padding:6px 9px;border:1px solid #bbb;${st}">${s}</td>`;
+  const _th=(s,st='')=>`<th style="padding:7px 9px;background:#222;color:#fff;border:1px solid #444;text-align:center;font-weight:700;${st}">${s}</th>`;
+
+  const itemRows=q.items.map(it=>`<tr>
+    ${_td(`${it.name}${it.model&&it.model!=='-'?`<div style='font-size:10px;color:#666;margin-top:1px'>${it.model}</div>`:''}`)}
+    ${_td(it.qty,'text-align:center')}
+    ${_td(it.unit||'SET','text-align:center')}
+    ${_td((it.qty*it.price).toLocaleString('ko-KR')+'원','text-align:right')}
+  </tr>`).join('');
+  // 옵션(수기) — 견적 항목 표 안에 '[옵션]옵션명' 텍스트로 함께 표시. 단위는 SET 고정.
+  // 합계 칸은 입력한 금액(op.price)을 그대로 표시 (수량 × 단가 곱셈 없음)
+  const opts=Array.isArray(q.options)?q.options:[];
+  const optionRows=opts.map(op=>`<tr>
+    ${_td(`[옵션]${op.name||''}`)}
+    ${_td(op.qty||0,'text-align:center')}
+    ${_td('SET','text-align:center')}
+    ${_td((op.price||0).toLocaleString('ko-KR')+'원','text-align:right')}
+  </tr>`).join('');
+  const totalRowCount=q.items.length+opts.length;
+  const padCount=Math.max(0,5-totalRowCount);
+  const padRows=padCount?Array(padCount).fill(`<tr>${_td('&nbsp;')}${_td('')}${_td('')}${_td('')}</tr>`).join(''):'';
+
+  const stampHtml=jikin
+    ?`<img src="${jikin}" style="width:62px;height:62px;object-fit:contain;margin-left:6px" />`
+    :`<span style="display:inline-block;width:52px;height:52px;border-radius:50%;border:2.5px solid #cc0000;text-align:center;line-height:52px;font-size:10px;font-weight:900;color:#cc0000;transform:rotate(-8deg);margin-left:6px">(인)</span>`;
+
+  document.getElementById('pdf-content').innerHTML=`
+<div style="padding:22px 46px 14px;font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#111;font-size:12.5px;line-height:1.4;min-height:1123px;box-sizing:border-box;position:relative">
+
+  <div style="text-align:center;font-size:28px;font-weight:900;letter-spacing:20px;margin-bottom:18px">見　積　書</div>
+
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+    <div style="line-height:1.95;font-size:12.5px">
+      <div>수신 : <strong style="font-size:13.5px">${q.company}</strong> 貴中</div>
+      <div>사업자등록번호 : ${a.bizno||'-'}</div>
+      <div>연락처 : ${a.phone||'-'}</div>
+    </div>
+    <div style="text-align:right;line-height:1.7;font-size:11.5px">
+      <div style="margin-bottom:5px">날짜 : ${q.date}</div>
+      <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:3px">
+        <span style="font-size:15px;font-weight:900;letter-spacing:1px">주식회사 비피케이</span>${stampHtml}
+      </div>
+      <div>본사 : 대구광역시 달서구 문화회관 11길 61(장기동)</div>
+      <div>TEL:(053)716-7600 / FAX:(053)716-7670 / bpk90@naver.com</div>
+      <div>사업자등록번호 : 275-88-01197</div>
+    </div>
+  </div>
+
+  <div style="font-size:14px;font-weight:700;margin:8px 0 10px">下記 와 같이 見積 합니다</div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;border:2px solid #111;padding:8px 16px;margin-bottom:10px">
+    <div style="font-weight:900;text-decoration:underline;font-size:13px">合計金額 : ${numToKorean(q.total)}</div>
+    <div style="font-weight:900;font-size:14px">₩ ${q.total.toLocaleString('ko-KR')} 원 <span style="font-size:10.5px;font-weight:400">(부가세 별도)</span></div>
+  </div>
+
+  <div style="font-size:12.5px;margin-bottom:2px"><span style="font-weight:700">도입장비명 :</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${q.process||'포장자동화'} 장비</div>
+  <div style="font-size:11.5px;font-weight:700;margin-bottom:4px">구성 장비 내역</div>
+
+  <table style="width:100%;border-collapse:collapse;font-size:12px">
+    <thead><tr>${_th('품&nbsp;&nbsp;&nbsp;&nbsp;명')}${_th('수&nbsp;량','width:13%')}${_th('단&nbsp;위','width:13%')}${_th('합&nbsp;&nbsp;&nbsp;&nbsp;계','width:27%')}</tr></thead>
+    <tbody>${itemRows}${optionRows}</tbody>
+  </table>
+
+  <table style="width:100%;border-collapse:collapse;font-size:12px">
+    <tr>${_td(`1.&nbsp;${q.process||'포장자동화'}&nbsp;자동화`)}${_td('1','text-align:center;width:13%')}${_td('SET','text-align:center;width:13%')}${_td(q.total.toLocaleString('ko-KR')+'원','text-align:right;width:27%')}</tr>
+    <tr>${_td('2.&nbsp;설치 및 시운전경비, 전제반비용')}${_td('1','text-align:center')}${_td('식','text-align:center')}${_td('포&nbsp;&nbsp;함','text-align:center')}</tr>
+    <tr style="background:#efefef"><td colspan="3" style="padding:6px 8px;text-align:center;border:1px solid #bbb;font-weight:800">TOTAL</td>${_td(q.total.toLocaleString('ko-KR')+'원','text-align:right;font-weight:800')}</tr>
+  </table>
+
+  <div style="margin-top:10px;border:1px solid #bbb;display:flex;min-height:85px">
+    <div style="padding:10px 12px;min-width:54px;border-right:1px solid #bbb;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center">비&nbsp;&nbsp;고</div>
+    <div style="padding:10px 14px;flex:1;font-size:10.5px;line-height:1.75;color:#222">
+      · 본 견적은 장비 공급 및 설치 기준 금액이며, 현장 여건에 따른 전기, 공압, 설비배관, 기초 공사 비용은 포함되어 있지 않습니다.<br>
+      · 견적서의 유효기간은 발행일로부터 30일간 유효합니다.<br>
+      · 유지보수 기간은 5년이며, 무상A/S기간은 2년입니다. 무상A/S기간 내라도 귀사의 귀책사유(사용상 과실 등) 또는 천재지변에 의한 경우에는 유상 처리 될 수 있습니다.<br>
+      · 상기 금액은 VAT 별도 금액입니다.${memoExtra}
+    </div>
+  </div>
+
+  <div style="position:absolute;left:46px;right:46px;bottom:14px;text-align:center;font-size:9.5px;color:#999;border-top:1px solid #e5e5e5;padding-top:6px">
+    (주)비피케이 &nbsp;|&nbsp; TEL (053)716-7600 &nbsp;|&nbsp; bpk90@naver.com &nbsp;|&nbsp; 대구광역시 달서구 문화회관 11길 61(장기동)
+  </div>
+</div>`;
+
+  const tpl=document.getElementById('pdf-tpl');
+  // 템플릿은 화면 밖에 유지 — html2canvas 직전에만 0,0 으로 이동 (로딩 중 백그라운드 노출 방지)
+  try{
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF('p','mm','a4');
+    const pgW=pdf.internal.pageSize.getWidth();
+    const pgH=pdf.internal.pageSize.getHeight();
+
+    // ── 사진 일괄 사전조회 (P2-1, P2-2, P2-4): 모든 Drive URL을 한번에 병렬 변환
+    const eqPhotoUrls = eqInfoList.map(eq => (eq.photos && eq.photos[0]) || null);
+    const productPhotoUrls = (a.product_photos||[]).filter(Boolean);
+    const spacePhotoUrls = (a.space_photos||[]).filter(Boolean);
+    showApiLoading('사진 로딩 중... (' + (eqPhotoUrls.filter(Boolean).length + productPhotoUrls.length + spacePhotoUrls.length) + '장)');
+    const [eqPhotos, productPhotos, spacePhotos] = await Promise.all([
+      resolvePhotosBatch(eqPhotoUrls),
+      resolvePhotosBatch(productPhotoUrls),
+      resolvePhotosBatch(spacePhotoUrls)
+    ]);
+    // hideApiLoading() 하지 않음 — 캡처 동안 화면이 노출되지 않도록 오버레이 유지
+
+    // ── 사진 누락 시 사용자 확인 (P3-1) — confirm 동안만 잠시 숨김
+    const missing =
+      eqPhotos.filter((p,i)=>eqPhotoUrls[i]&&!p).length +
+      productPhotos.filter((p,i)=>productPhotoUrls[i]&&!p).length +
+      spacePhotos.filter((p,i)=>spacePhotoUrls[i]&&!p).length;
+    if(missing>0){
+      hideApiLoading();
+      const ok = confirm(`사진 ${missing}장이 로드되지 않았습니다.\n해당 자리에 빈 공간이 들어간 채로 PDF를 생성할까요?\n\n[확인] 빈칸 상태로 발행  /  [취소] PDF 생성 중단`);
+      if(!ok){
+        showToast('PDF 생성을 취소했습니다.','warn');
+        return;
+      }
+      showApiLoading('견적서 PDF 생성 중...');
+    } else {
+      showApiLoading('견적서 PDF 생성 중...');
+    }
+
+    // 이제 템플릿을 화면으로 옮김 (html2canvas 가 캡처할 수 있도록)
+    // 풀스크린 흰 마스크로 화면을 완전히 가린 채 템플릿을 화면 안으로 이동 → html2canvas 정확 캡처
+    // (off-screen 캡처는 폰트 메트릭 부작용 발생, width 옵션 강제도 자간 압축 유발)
+    _showPdfMask('견적서 PDF 생성 중...');
+    tpl.style.left='0';tpl.style.top='0';tpl.style.zIndex='-1';
+    // 1페이지: 견적서 (JPEG로 변환 — P3-2)
+    const c1=await html2canvas(tpl,{scale:1.5,useCORS:true,logging:false,backgroundColor:'#ffffff',imageTimeout:0,removeContainer:true});
+    const h1=c1.height*(pgW/c1.width);
+    pdf.addImage(c1.toDataURL('image/jpeg',0.85),'JPEG',0,0,pgW,Math.min(h1,pgH));
+
+    // 2페이지~: 장비별 사양 페이지 — 마스크가 화면을 가리고 있어 노출 없음
+    const eTpl=document.getElementById('pdf-equip-tpl');
+    eTpl.style.left='0';eTpl.style.top='0';eTpl.style.zIndex='-1';
+    for(let _ei=0; _ei<eqInfoList.length; _ei++){
+      const eq=eqInfoList[_ei];
+      pdf.addPage();
+      const photo = eqPhotos[_ei]; // 사전조회 캐시 사용
+      const specDefs=[
+        ['생산속도',eq.spec_speed],
+        ['소비전력 (Total Power)',eq.spec_power],
+        ['포장재 종류 (Packing material)',eq.spec_packing],
+        ['외형 치수 (Dimension)',eq.spec_dimension],
+        ['장비 중량 (Weight)',eq.spec_weight],
+        ['공압 조건 (Compressed air)',eq.spec_air],
+        ['전원 사양 (Power source)',eq.spec_voltage]
+      ];
+      const specRows=specDefs.filter(([,v])=>v).map(([k,v])=>
+        `<tr><td style="padding:8px 12px;background:#f4f6f9;border:1px solid #d1d5db;width:210px;font-weight:700;color:#1e3a5f">${k}</td><td style="padding:8px 12px;border:1px solid #d1d5db;color:#111">${v}</td></tr>`
+      ).join('');
+
+      // 사진은 템플릿에 넣지 않고 빈 공간(spacer)만 확보 — html2canvas 이미지 렌더 이슈 완전 우회
+      eTpl.innerHTML=`
+<div style="padding:40px 50px;font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#111;font-size:13px;min-height:1123px;box-sizing:border-box;position:relative">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1d4ed8;padding-bottom:12px;margin-bottom:24px">
+    <div>
+      <div style="font-size:10px;color:#6b7280;margin-bottom:4px">장비 사양서 · ${q.id} · ${q.company}</div>
+      <div style="font-size:22px;font-weight:900">${eq.name||'-'}</div>
+      ${eq.model&&eq.model!=='-'?`<div style="font-size:13px;color:#374151;margin-top:4px;font-weight:600">${eq.model}</div>`:''}
+    </div>
+    <div style="font-size:11px;color:#94a3b8;text-align:right;line-height:1.8">(주)비피케이<br>TEL (053)716-7600</div>
+  </div>
+  <div id="eq-photo-anchor" style="height:0;line-height:0;font-size:0"></div>
+  <div style="height:${photo?300:0}px;margin-bottom:${photo?26:0}px"></div>
+  <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:#1d4ed8">장비 사양 (Specifications)</div>
+  <table style="width:100%;border-collapse:collapse;font-size:13px">
+    ${specRows||`<tr><td colspan="2" style="padding:14px;text-align:center;color:#9ca3af;border:1px solid #d1d5db">등록된 스펙 정보가 없습니다.</td></tr>`}
+  </table>
+  <div style="position:absolute;left:50px;right:50px;bottom:24px;text-align:center;font-size:10px;color:#94a3b8;border-top:1px solid #e5e7eb;padding-top:8px">
+    (주)비피케이 &nbsp;|&nbsp; TEL (053)716-7600 &nbsp;|&nbsp; bpk90@naver.com &nbsp;|&nbsp; 대구광역시 달서구 문화회관 11길 61(장기동)
+  </div>
+</div>`;
+
+      // eTpl은 position:fixed top:0 이므로 anchor.getBoundingClientRect().top = eTpl 기준 y(px)
+      let photoYmm=0, photoXmm=0;
+      if(photo){
+        const anchor=eTpl.querySelector('#eq-photo-anchor');
+        photoYmm=anchor.getBoundingClientRect().top*(pgW/eTpl.offsetWidth);
+        photoXmm=(pgW-110)/2;
+      }
+
+      const ec=await html2canvas(eTpl,{scale:1.5,useCORS:false,logging:false,backgroundColor:'#ffffff',imageTimeout:0,removeContainer:true});
+      const eh=ec.height*(pgW/ec.width);
+      pdf.addImage(ec.toDataURL('image/jpeg',0.85),'JPEG',0,0,pgW,Math.min(eh,pgH));
+
+      // 사진을 pdf.addImage()로 직접 추가
+      if(photo){
+        try{ pdf.addImage(photo,'JPEG',photoXmm,photoYmm,110,77); }
+        catch(e){ try{ pdf.addImage(photo,'PNG',photoXmm,photoYmm,110,77); }catch(e2){} }
+      }
+    }
+
+    // 신청기업 제품·설치장소 사진 페이지 (사전조회 캐시 사용)
+    const _photoSections=[
+      {photos:productPhotoUrls, resolved:productPhotos, title:'제품 사진'},
+      {photos:spacePhotoUrls,   resolved:spacePhotos,   title:'설치 장소 사진'}
+    ];
+    for(const {photos,resolved:secResolved,title} of _photoSections){
+      if(!photos.length) continue;
+      for(let ci=0;ci<photos.length;ci+=4){
+        const chunk=photos.slice(ci,ci+4);
+        const chunkResolved=secResolved.slice(ci,ci+4);
+        const pageLabel=photos.length>4?` (${Math.floor(ci/4)+1}/${Math.ceil(photos.length/4)})`:'';
+
+        // 헤더/푸터 텍스트만 html2canvas로 렌더 (사진 없음)
+        eTpl.innerHTML=`
+<div style="padding:36px 50px 20px;font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#111;width:794px;height:1123px;background:#fff;box-sizing:border-box;position:relative">
+  <div id="pg-hdr" style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1d4ed8;padding-bottom:10px">
+    <div>
+      <div style="font-size:10px;color:#6b7280;margin-bottom:4px">${q.company} 신청 자료 · ${q.id}</div>
+      <div style="font-size:20px;font-weight:900">${title}${pageLabel}</div>
+    </div>
+    <div style="font-size:11px;color:#94a3b8;text-align:right;line-height:1.8">(주)비피케이<br>TEL (053)716-7600</div>
+  </div>
+  <div style="position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:10px;color:#94a3b8;border-top:1px solid #e5e7eb;padding-top:8px">
+    (주)비피케이 &nbsp;|&nbsp; TEL (053)716-7600 &nbsp;|&nbsp; bpk90@naver.com &nbsp;|&nbsp; 대구광역시 달서구 문화회관 11길 61(장기동)
+  </div>
+</div>`;
+
+        // 헤더 하단 위치 계산 (사진 시작 y)
+        const hdr=eTpl.querySelector('#pg-hdr');
+        const hdrBottomMm=hdr.getBoundingClientRect().bottom*(pgW/eTpl.offsetWidth);
+
+        pdf.addPage();
+        const pec=await html2canvas(eTpl,{scale:1.5,useCORS:false,logging:false,backgroundColor:'#ffffff',imageTimeout:0,removeContainer:true});
+        pdf.addImage(pec.toDataURL('image/jpeg',0.85),'JPEG',0,0,pgW,pgH);
+
+        // 사진을 pdf.addImage()로 직접 배치 (사전조회 캐시 활용)
+        const photoW=88,photoH=62,gap=6,marginX=11;
+        for(let i=0;i<chunkResolved.length;i++){
+          if(!chunkResolved[i]) continue;
+          const x=i%2===0?marginX:pgW-marginX-photoW;
+          const y=hdrBottomMm+8+Math.floor(i/2)*(photoH+gap);
+          try{ pdf.addImage(chunkResolved[i],'JPEG',x,y,photoW,photoH,undefined,'FAST'); }
+          catch(e){ try{ pdf.addImage(chunkResolved[i],'PNG',x,y,photoW,photoH,undefined,'FAST'); }catch(e2){} }
+        }
+      }
+    }
+    eTpl.style.left='-9999px';eTpl.style.zIndex='';
+
+    const fileName=`BPK_견적서_${q.company}_${q.appId||q.id}_v${q.version||1}_${(q.date||'').slice(0,10)}.pdf`;
+    pdf.save(fileName);
+    showToast('PDF 다운로드 완료' + (missing>0?` (사진 ${missing}장 누락)`:''));
+
+    // Drive 백업은 백그라운드로 (P2-3): 사용자 흐름 차단하지 않음
+    // T1-3: 변경 없는 견적서는 재업로드 스킵
+    if(API_ENABLED){
+      const _hash = quoteHash(q);
+      if(q.pdfUrl && q.pdfHash === _hash){
+        showToast('Drive 백업 (이전 PDF 재사용)');
+      } else {
+        _markPdfUploading(q.id, 'quote');
+        (async()=>{
+          try{
+            const pdfUri=pdf.output('datauristring');
+            const url=await apiUploadPhoto(pdfUri,fileName,{type:'quote',company:q.company});
+            if(url&&url.startsWith('http')){
+              q.pdfUrl=url;
+              q.pdfHash=_hash;
+              await syncQt(q,false);
+              showToast('Drive 백업 완료');
+              renderQuotes(); // ☁️ 아이콘 갱신
+            }
+          }catch(e){ console.warn('견적서 Drive 저장 실패',e); }
+          finally { _markPdfUploaded(q.id, 'quote'); }
+        })();
+      }
+    }
+  } finally {
+    tpl.style.left='-9999px';tpl.style.zIndex='';
+    const _e=document.getElementById('pdf-equip-tpl'); if(_e){ _e.style.left='-9999px'; _e.style.zIndex=''; }
+    _hidePdfMask();
+    hideApiLoading();
+  }
+}
+
+// PDF 캡처 동안 화면을 완전히 가리는 풀스크린 흰 마스크 (z-index 최대값)
+let _pdfMaskEl = null;
+function _showPdfMask(msg){
+  if(!_pdfMaskEl){
+    _pdfMaskEl = document.createElement('div');
+    _pdfMaskEl.id = 'pdf-capture-mask';
+    _pdfMaskEl.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px';
+    _pdfMaskEl.innerHTML = '<div style="width:44px;height:44px;border:5px solid #dbeafe;border-top-color:#1d4ed8;border-radius:50%;animation:spin .8s linear infinite"></div><div id="pdf-mask-msg" style="font-size:14px;color:#1e293b;font-weight:600"></div>';
+    document.body.appendChild(_pdfMaskEl);
+  }
+  _pdfMaskEl.style.display='flex';
+  const m = document.getElementById('pdf-mask-msg'); if(m) m.textContent = msg || 'PDF 생성 중...';
+}
+function _hidePdfMask(){ if(_pdfMaskEl) _pdfMaskEl.style.display='none'; }
+
+async function genEquipPDF(qtOrId){
+  // P1-G3: 다중 PDF 생성 경로 간 race 차단
+  // sendQuote 가 이미 게이트 설정한 경우 nested 통과 (_ownsPdfGate=false)
+  const _ownsPdfGate = !_pdfInProgress;
+  if (_ownsPdfGate) _pdfInProgress = true;
+  try {
+  // qt 객체 또는 qtId 문자열 모두 허용. 객체 전달 시 quotes.find race 우회 (sendQuote 경로).
+  const q = (qtOrId && typeof qtOrId === 'object') ? qtOrId : quotes.find(x => x.id === qtOrId);
+  if(!q) {
+    // silent return 금지 — sendQuote 경로에서 빈 토스트는 사용자가 인지 못 함
+    showToast('견적 데이터를 찾을 수 없습니다 — 새로고침 후 다시 시도해주세요', 'error');
+    return;
+  }
+  // 견적 항목 → 장비 매핑
+  const eqList = q.items.map(item => {
+    const found = equipment.find(e =>
+      (item.eqId && String(e.id) === String(item.eqId)) ||
+      e.name === item.name ||
+      (item.model && item.model !== '-' && e.model === item.model)
+    );
+    return found || Object.assign({photos:[],spec_speed:'',spec_power:'',spec_packing:'',
+      spec_dimension:'',spec_weight:'',spec_air:'',spec_voltage:''}, item);
+  });
+
+  try {
+    showApiLoading('PDF 폰트 준비 중...');
+    await ensurePdfFonts();
+    // 사진 사전조회 — 장비별 등록된 모든 사진을 평탄화 batch fetch 후 재그룹
+    const photoUrlsPerEq = eqList.map(eq => (eq.photos || []).filter(Boolean));
+    const flatUrls       = photoUrlsPerEq.flat();
+    showApiLoading('사진 로딩 중... (' + flatUrls.length + '장)');
+    const flatPhotos = await resolvePhotosBatch(flatUrls);
+    let _eqIdx = 0;
+    const photos = photoUrlsPerEq.map(urls => urls.map(() => flatPhotos[_eqIdx++]));
+    // 누락 confirm
+    const _missing = flatPhotos.filter((p,i) => flatUrls[i] && !p).length;
+    if (_missing > 0) {
+      hideApiLoading();
+      const ok = confirm(`사진 ${_missing}장이 로드되지 않았습니다.\n빈칸 상태로 PDF를 생성할까요?`);
+      if (!ok) { showToast('PDF 생성을 취소했습니다.','warn'); return; }
+    }
+    showApiLoading('장비 사양서 PDF 생성 중...');
+    // jsPDF 직접 그리기
+    const pdf = await buildEquipPdf(q, eqList, photos);
+    const equipFileName = `BPK_장비사양_${q.company}_${q.appId||q.id}_v${q.version||1}_${(q.date||'').slice(0,10)}.pdf`;
+    pdf.save(equipFileName);
+    showToast('장비사양 PDF 다운로드 완료' + (_missing > 0 ? ` (사진 ${_missing}장 누락)` : ''));
+    // Drive 백업
+    if (API_ENABLED) {
+      const _ehash = quoteHash(q);
+      if (q.equipPdfUrl && q.equipPdfHash === _ehash) {
+        showToast('Drive 백업 (이전 PDF 재사용)');
+      } else {
+        // [A] fire-and-forget 제거 — Drive 업로드+syncQt 완료까지 await
+        // sendQuote 가 두 PDF 모두 완료된 후 _showSendQuoteResult 를 호출할 수 있게 함
+        _markPdfUploading(q.id, 'equip');
+        try {
+          const pdfUri = pdf.output('datauristring');
+          // P3-G7: bizno 동봉 — 동명 회사 disambiguation + IDOR 차단을 위한 폴더 분리
+          const _eqBizno = (applications.find(x => x.id === q.appId) || {}).bizno || '';
+          const url = await apiUploadPhoto(pdfUri, equipFileName, {type:'quote', company:q.company, bizno: _eqBizno});
+          if (url && url.startsWith('http')) {
+            q.equipPdfUrl = url; q.equipPdfHash = _ehash;
+            await syncQt(q, false);
+            showToast('장비사양 Drive 백업 완료');
+            renderQuotes();
+          }
+        } catch(e) { console.warn('장비사양 PDF Drive 저장 실패', e); }
+        finally { _markPdfUploaded(q.id, 'equip'); }
+      }
+    }
+  } catch(e) {
+    console.error('genEquipPDF 실패', e);
+    showToast('PDF 생성 실패: ' + (e?.message || '알 수 없는 오류'), 'error');
+  } finally {
+    hideApiLoading();
+  }
+  } finally {
+    if (_ownsPdfGate) _pdfInProgress = false;
+  }
+}
+
+// ── 이전 html2canvas 기반 genEquipPDF 는 _legacyGenEquipPdfHtml2Canvas 로 보존 ──
+async function _legacyGenEquipPdfHtml2Canvas(qtId){
+  const q=quotes.find(x=>x.id===qtId); if(!q) return;
+  // 견적 항목 → 장비 매핑
+  const eqList=q.items.map(item=>{
+    const found=equipment.find(e=>
+      (item.eqId&&String(e.id)===String(item.eqId))||
+      e.name===item.name||
+      (item.model&&item.model!=='-'&&e.model===item.model)
+    );
+    return found||Object.assign({photos:[],spec_speed:'',spec_power:'',spec_packing:'',
+      spec_dimension:'',spec_weight:'',spec_air:'',spec_voltage:''},item);
+  });
+
+  // ── 사진 사전조회 (P2-1, P2-4)
+  const photoUrls = eqList.map(eq => (eq.photos && eq.photos[0]) || null);
+  showApiLoading('사진 로딩 중... (' + photoUrls.filter(Boolean).length + '장)');
+  const photos = await resolvePhotosBatch(photoUrls);
+  // hideApiLoading() 하지 않음 — 캡처 동안 오버레이 유지로 템플릿 노출 방지
+
+  // ── 누락 알림 (P3-1) — confirm 동안만 잠시 숨김
+  const _missing = photos.filter((p,i)=>photoUrls[i]&&!p).length;
+  if(_missing>0){
+    hideApiLoading();
+    const ok = confirm(`사진 ${_missing}장이 로드되지 않았습니다.\n빈칸 상태로 PDF를 생성할까요?`);
+    if(!ok){
+      showToast('PDF 생성을 취소했습니다.','warn');
+      return;
+    }
+  }
+  showApiLoading('장비 사양서 PDF 생성 중...');
+
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF('p','mm','a4');
+  const pgW=pdf.internal.pageSize.getWidth();
+  const pgH=pdf.internal.pageSize.getHeight();
+  const eTpl=document.getElementById('pdf-equip-tpl');
+  // 풀스크린 흰 마스크로 화면을 완전히 가린 채 템플릿을 화면 안으로 이동
+  _showPdfMask('장비 사양서 PDF 생성 중...');
+  eTpl.style.left='0';eTpl.style.top='0';eTpl.style.zIndex='-1';
+  let firstPage=true;
+
+  for(let _ei=0; _ei<eqList.length; _ei++){
+    const eq=eqList[_ei];
+    if(!firstPage) pdf.addPage();
+    firstPage=false;
+    const photo = photos[_ei];
+    const specDefs=[
+      ['생산속도',eq.spec_speed],['소비전력 (Total Power)',eq.spec_power],
+      ['포장재 종류 (Packing material)',eq.spec_packing],['외형 치수 (Dimension)',eq.spec_dimension],
+      ['장비 중량 (Weight)',eq.spec_weight],['공압 조건 (Compressed air)',eq.spec_air],
+      ['전원 사양 (Power source)',eq.spec_voltage]
+    ];
+    const specRows=specDefs.filter(([,v])=>v).map(([k,v])=>
+      `<tr><td style="padding:8px 12px;background:#f4f6f9;border:1px solid #d1d5db;width:210px;font-weight:700;color:#1e3a5f">${k}</td><td style="padding:8px 12px;border:1px solid #d1d5db;color:#111">${v}</td></tr>`
+    ).join('');
+
+    eTpl.innerHTML=`
+<div style="padding:40px 50px;font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#111;font-size:13px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1d4ed8;padding-bottom:12px;margin-bottom:24px">
+    <div>
+      <div style="font-size:10px;color:#6b7280;margin-bottom:4px">장비 사양서 · ${q.id} · ${q.company}</div>
+      <div style="font-size:22px;font-weight:900">${eq.name||'-'}</div>
+      ${eq.model&&eq.model!=='-'?`<div style="font-size:13px;color:#374151;margin-top:4px;font-weight:600">${eq.model}</div>`:''}
+    </div>
+    <div style="font-size:11px;color:#94a3b8;text-align:right;line-height:1.8">(주)비피케이<br>TEL (053)716-7600</div>
+  </div>
+  <div id="eq-photo-anchor" style="height:0;line-height:0;font-size:0"></div>
+  <div style="height:${photo?300:0}px;margin-bottom:${photo?26:0}px"></div>
+  <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:#1d4ed8">장비 사양 (Specifications)</div>
+  <table style="width:100%;border-collapse:collapse;font-size:13px">
+    ${specRows||`<tr><td colspan="2" style="padding:14px;text-align:center;color:#9ca3af;border:1px solid #d1d5db">등록된 스펙 정보가 없습니다.</td></tr>`}
+  </table>
+  <div style="margin-top:48px;text-align:center;font-size:10px;color:#94a3b8;border-top:1px solid #e5e7eb;padding-top:8px">
+    (주)비피케이 &nbsp;|&nbsp; TEL (053)716-7600 &nbsp;|&nbsp; bpk90@naver.com &nbsp;|&nbsp; 대구광역시 달서구 문화회관 11길 61(장기동)
+  </div>
+</div>`;
+
+    let photoYmm=0, photoXmm=0;
+    if(photo){
+      const anchor=eTpl.querySelector('#eq-photo-anchor');
+      photoYmm=anchor.getBoundingClientRect().top*(pgW/eTpl.offsetWidth);
+      photoXmm=(pgW-110)/2;
+    }
+
+    const ec=await html2canvas(eTpl,{scale:1.5,useCORS:false,logging:false,backgroundColor:'#ffffff',imageTimeout:0,removeContainer:true});
+    const eh=ec.height*(pgW/ec.width);
+    pdf.addImage(ec.toDataURL('image/jpeg',0.85),'JPEG',0,0,pgW,Math.min(eh,pgH));
+
+    if(photo){
+      try{ pdf.addImage(photo,'JPEG',photoXmm,photoYmm,110,77); }
+      catch(e){ try{ pdf.addImage(photo,'PNG',photoXmm,photoYmm,110,77); }catch(e2){} }
+    }
+  }
+  eTpl.style.left='-9999px';eTpl.style.zIndex='';
+  _hidePdfMask();
+  hideApiLoading(); // 캡처 종료 — 오버레이 제거
+
+  const equipFileName=`BPK_장비사양_${q.company}_${q.appId||q.id}_v${q.version||1}_${(q.date||'').slice(0,10)}.pdf`;
+  pdf.save(equipFileName);
+  showToast('장비사양 PDF 다운로드 완료' + (_missing>0?` (사진 ${_missing}장 누락)`:''));
+
+  // Drive 백업은 백그라운드로 (P2-3)
+  // T1-3: 변경 없는 장비사양 PDF는 재업로드 스킵
+  if(API_ENABLED){
+    const _ehash = quoteHash(q);
+    if(q.equipPdfUrl && q.equipPdfHash === _ehash){
+      showToast('Drive 백업 (이전 PDF 재사용)');
+    } else {
+      _markPdfUploading(q.id, 'equip');
+      (async()=>{
+        try{
+          const pdfUri=pdf.output('datauristring');
+          const url=await apiUploadPhoto(pdfUri,equipFileName,{type:'quote',company:q.company});
+          if(url&&url.startsWith('http')){
+            q.equipPdfUrl=url;
+            q.equipPdfHash=_ehash;
+            await syncQt(q,false);
+            showToast('장비사양 Drive 백업 완료');
+            renderQuotes();
+          }
+        }catch(e){ console.warn('장비사양 PDF Drive 저장 실패',e); }
+        finally { _markPdfUploaded(q.id, 'equip'); }
+      })();
+    }
+  }
+}
+
+// ═══════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════
+function renderDashboard(){
+  document.getElementById('db-app').textContent=applications.length;
+  const confirmed=applications.filter(a=>a.status==='확정').length;
+  const totalQtAmt=quotes.filter(q=>q.status!=='작성중').reduce((s,q)=>s+q.total,0);
+  const rate=applications.length?Math.round(confirmed/applications.length*100):0;
+  // P4-6: 대시보드 총액 표시 통일 (단위 일관성, 0원 표시 명시)
+  document.getElementById('db-total').textContent =
+    totalQtAmt === 0 ? '0원' :
+    totalQtAmt >= 100000000 ? (totalQtAmt/100000000).toFixed(1) + '억원' :
+    totalQtAmt.toLocaleString('ko-KR') + '원';
+  document.getElementById('db-rate').textContent=rate+'%';
+  document.getElementById('db-rate-sub').textContent=`${confirmed}/${applications.length}건 확정`;
+  document.getElementById('db-eq').textContent=equipment.filter(e=>e.status==='active').length;
+  // ═══ Process chart — 신청 폼의 공정 10종을 모두 고정 표시 (0건 포함) ═══
+  // 신청기업_장비신청.html:845-854 의 공정 정의와 동기화
+  const PROC_LIST = [
+    {key:'계량',   label:'계량',       icon:'i-scale'},
+    {key:'이송',   label:'이송·공급',   icon:'i-truck'},
+    {key:'포장',   label:'포장·밀봉',   icon:'i-package'},
+    {key:'충진',   label:'충진·충전',   icon:'i-bottle'},
+    {key:'라벨링', label:'라벨링',      icon:'i-tag'},
+    {key:'검사',   label:'검사·선별',   icon:'i-search'},
+    {key:'혼합',   label:'혼합·교반',   icon:'i-tornado'},
+    {key:'성형',   label:'성형·분할',   icon:'i-shape'},
+    {key:'테이핑', label:'테이핑',      icon:'i-cube'},
+    {key:'제함',   label:'제함',        icon:'i-package'}
+  ];
+  const pc = {}; applications.forEach(a => (a.processes||[]).forEach(p => { pc[p] = (pc[p]||0) + 1; }));
+  const procData = PROC_LIST.map(p => ({...p, count: pc[p.key] || 0}))
+                            .sort((a,b) => b.count - a.count || a.label.localeCompare(b.label, 'ko'));
+  const mx = Math.max(1, ...procData.map(p => p.count));
+  const totalProcSel = procData.reduce((s,p) => s+p.count, 0);
+  const procActive = procData.filter(p => p.count > 0).length;
+  document.getElementById('proc-chart').innerHTML =
+    `<div class="chart-summary" style="padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--g100)">활성 공정 <b>${procActive}</b>/10 · 총 선택 <b>${totalProcSel}</b>건</div>` +
+    procData.map((p, i) => {
+      const pct = mx ? (p.count / mx * 100) : 0;
+      const isZero = p.count === 0;
+      const fillCls = isZero ? 'zero' : (i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'dim');
+      const icCls = isZero ? 'zero' : '';
+      return `<div class="chart-row">
+        <div class="chart-ic ${icCls}"><svg><use href="#${p.icon}"/></svg></div>
+        <div class="chart-info">
+          <div class="chart-name-row">
+            <span class="chart-name ${isZero?'zero':''}">${p.label}</span>
+            <span class="chart-count ${isZero?'zero':''}">${p.count}<small>건</small></span>
+          </div>
+          <div class="chart-bar"><div class="chart-bar-fill ${fillCls}" style="width:${pct}%"></div></div>
+        </div>
+      </div>`;
+    }).join('');
+
+  // ═══ Product chart — 선택 빈도 TOP 5 ═══
+  const eqc = {}; applications.forEach(a => (a.equipment||[]).forEach(id => { eqc[id] = (eqc[id]||0) + 1; }));
+  const tp = Object.entries(eqc).sort((a,b) => b[1]-a[1]).slice(0,5);
+  const mx2 = tp[0]?.[1] || 1;
+  const totalEqSel = Object.values(eqc).reduce((s,c) => s+c, 0);
+  const uniqueEq = Object.keys(eqc).length;
+  document.getElementById('prod-chart').innerHTML = tp.length ?
+    `<div class="chart-summary" style="padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--g100)">선택 물품 <b>${uniqueEq}</b>종 · 총 선택 <b>${totalEqSel}</b>건 · 상위 <b>${tp.length}</b>개</div>` +
+    tp.map(([id, c], i) => {
+      const eq = equipment.find(e => e.id === parseInt(id));
+      const pct = c / mx2 * 100;
+      const rankCls = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+      return `<div class="chart-row">
+        <div class="chart-ic ${rankCls}">${i+1}</div>
+        <div class="chart-info">
+          <div class="chart-name-row">
+            <span class="chart-name" title="${eq?.name||''}">${eq?.name || '(삭제된 물품)'}</span>
+            <span class="chart-count">${c}<small>건</small></span>
+          </div>
+          <div class="chart-bar"><div class="chart-bar-fill ${rankCls||'dim'}" style="width:${pct}%"></div></div>
+        </div>
+      </div>`;
+    }).join('') : `<div class="empty" style="padding:20px"><span style="font-size:13px">선택된 물품이 없습니다.</span></div>`;
+  // Timeline
+  document.getElementById('tl-list').innerHTML=[...applications].reverse().slice(0,6).map(a=>{
+    const tlIc={'신청접수':'i-mail','검토중':'i-clock','수정중':'i-edit','확정':'i-check','반려':'i-x'}[a.status]||'i-mail';
+    return `<li class="tl-item"><div class="tl-dot"><svg class="ic-sm" style="color:var(--g500)"><use href="#${tlIc}"/></svg></div><div class="tl-body"><div class="tl-title">${a.company} · ${a.pname||'-'}</div><div class="tl-date">${a.date} · ${a.id}</div><div class="tl-desc">${(a.processes||[]).join('·')} 공정 | ${(a.equipment||[]).length}개 장비 선택</div></div></li>`;
+  }).join('')||`<li style="text-align:center;color:var(--g400);padding:20px;font-size:13px">신청 내역이 없습니다.</li>`;
+}
+
+// ═══════════════════════════════════════════
+// EXPORT CSV
+// ═══════════════════════════════════════════
+function exportCSV(){
+  const rows=[['접수번호','기업명','대표자','담당자','전화','이메일','주소','제품','물성','공정','포장형태','속도','장비','상태','접수일','메모'],...applications.map(a=>[a.id,a.company,a.ceo||'',a.manager,a.phone,a.email||'',a.addr||'',a.pname||'',a.texture||'',(a.processes||[]).join('|'),(a.pkgtypes||[]).join('|'),a.speed||'',(a.equipment||[]).map(id=>equipment.find(e=>e.id===id)?.name||'').join('|'),a.status,a.date,a.memo||''])];
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`BPK_신청현황_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+  showToast('엑셀 파일이 다운로드되었습니다.');
+}
+
+// ═══════════════════════════════════════════
+// MODAL / TOAST
+// ═══════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+</script>
+</body>
+</html>
